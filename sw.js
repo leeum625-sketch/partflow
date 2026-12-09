@@ -1,5 +1,5 @@
-const CACHE = 'partflow-v4';
-const FILES = ['./partflow-launcher.html', './partflow-final.html', './partflow-pilot.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'partflow-v14';
+const FILES = ['./partflow-final.html','./partflow-launcher.html','./partflow-staff.html','./manifest.json','./icon.svg'];
 
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FILES);}));
@@ -14,21 +14,26 @@ self.addEventListener('activate', function(e){
 });
 
 self.addEventListener('fetch', function(e){
-  // Netlify Functions(클라우드 데이터) 호출은 절대 캐시하지 않고 항상 네트워크로 직행
-  if(e.request.url.indexOf('/.netlify/functions/') !== -1){
-    e.respondWith(fetch(e.request));
-    return;
-  }
-  // 그 외 페이지/정적 파일은 네트워크 우선, 실패하면 캐시 폴백 (오프라인 대비)
+  if(e.request.method!=='GET') return;
   e.respondWith(
     fetch(e.request).then(function(res){
-      var resClone = res.clone();
-      caches.open(CACHE).then(function(c){ c.put(e.request, resClone); });
+      var copy=res.clone();
+      caches.open(CACHE).then(function(c){c.put(e.request,copy);}).catch(function(){});
       return res;
     }).catch(function(){
-      return caches.match(e.request).then(function(cached){
-        return cached || caches.match('./partflow-launcher.html');
-      });
+      return caches.match(e.request,{ignoreSearch:true}).then(function(m){return m||caches.match('./partflow-final.html');});
     })
   );
+});
+
+self.addEventListener('push', function(e){
+  e.waitUntil(self.registration.showNotification('PARTFLOW', {body:'새 알림이 있어요. 눌러서 확인하세요.', tag:'pf', icon:'icon.svg', badge:'icon.svg', renotify:true})
+    .then(function(){ try{ if(self.navigator&&self.navigator.setAppBadge) return self.navigator.setAppBadge(1); }catch(x){} }));
+});
+self.addEventListener('notificationclick', function(e){
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){
+    if(cs.length){ try{ if(self.navigator&&self.navigator.clearAppBadge) self.navigator.clearAppBadge(); }catch(x){} return cs[0].focus(); }
+    return self.clients.openWindow('./');
+  }));
 });

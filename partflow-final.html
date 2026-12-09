@@ -24,8 +24,8 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
 .logo-sub{font-size:9px;color:var(--sub);font-weight:700;letter-spacing:.04em;margin-top:1px;}
 .msel{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;font-family:'Pretendard',sans-serif;color:var(--dark);outline:none;}
 .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.97);border-top:1px solid var(--line);}
-.tb-row{max-width:640px;margin:0 auto;display:flex;padding:8px 0 20px;}
-.tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;padding:6px 4px;border-radius:12px;transition:.15s;font-family:'Pretendard',sans-serif;}
+.tb-row{max-width:640px;margin:0 auto;display:flex;padding:8px 0 20px;overflow-x:auto;scrollbar-width:none;}.tb-row::-webkit-scrollbar{display:none;}
+.tb{flex:1;min-width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;padding:6px 4px;border-radius:12px;transition:.15s;font-family:'Pretendard',sans-serif;}
 .tb.on{background:rgba(10,132,255,.1);}
 .tb-icon{font-size:22px;}
 .tb-lbl{font-size:10px;font-weight:700;color:var(--sub);}
@@ -100,23 +100,23 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
 .legend{display:flex;gap:10px;margin-bottom:11px;flex-wrap:wrap;}
 .leg{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sub);}
 .leg-dot{width:9px;height:9px;border-radius:3px;}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
-.dow{text-align:center;font-size:10px;font-weight:900;color:var(--sub);padding:7px 0;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.dow{text-align:center;font-size:13px;font-weight:900;color:var(--sub);padding:10px 0 8px;}
 .dow.s{color:var(--red);}
 .dow.sa{color:var(--acc);}
-.cday{background:var(--card);border-radius:12px;min-height:68px;padding:7px 5px;cursor:pointer;transition:.12s;border:1.5px solid transparent;box-shadow:0 1px 4px rgba(0,0,0,.04);}
-.cday:active{transform:scale(.92);}
+.cday{background:var(--card);border-radius:14px;min-height:90px;padding:8px 6px;cursor:pointer;transition:.13s;border:2px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.cday:active{transform:scale(.90);}
 .cday.emp{background:transparent;cursor:default;box-shadow:none;border:none;}
-.cday.tod{border-color:var(--acc);}
+.cday.tod{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,132,255,.15);}
 .cday.s .dn{color:var(--red);}
 .cday.sa .dn{color:var(--acc);}
-.dn{font-size:11px;font-weight:900;color:var(--sub);margin-bottom:3px;}
-.ctag{font-size:8px;font-weight:900;padding:2px 3px;border-radius:3px;margin-bottom:2px;display:flex;justify-content:space-between;cursor:pointer;}
-.t-am{background:#E1F0FF;color:#005BB5;}
-.t-pm{background:#FFF3E0;color:#B07000;}
-.t-fl{background:#E3F9EA;color:#1A7A3C;}
-.t-hi{background:#FFE5E3;color:var(--red);}
-.cal-info{text-align:center;font-size:13px;font-weight:700;color:var(--sub);padding:8px 0;}
+.dn{font-size:13px;font-weight:900;color:var(--sub);margin-bottom:4px;}
+.ctag{font-size:9px;font-weight:900;padding:3px 4px;border-radius:5px;margin-bottom:3px;display:flex;justify-content:space-between;cursor:pointer;line-height:1.3;}
+.t-am{background:#1A6ED8;color:#fff;}
+.t-pm{background:#D4700A;color:#fff;}
+.t-fl{background:#1A8A3C;color:#fff;}
+.t-hi{background:#CC2200;color:#fff;}
+.cal-info{text-align:center;font-size:14px;font-weight:800;color:var(--dark);padding:10px 0;background:var(--card);border-radius:12px;margin-top:8px;}
 /* 정산 */
 .sc-card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 2px 16px rgba(0,0,0,.055);}
 .sch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
@@ -173,6 +173,22 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
 .empty{text-align:center;padding:40px 18px;}
 .ei{font-size:44px;margin-bottom:9px;}
 .et{font-size:14px;font-weight:700;color:var(--sub);}
+
+/* 레시피 */
+.rc-cat-btn{padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);font-size:12px;font-weight:800;cursor:pointer;background:var(--card);color:var(--sub);font-family:"Pretendard",sans-serif;white-space:nowrap;flex-shrink:0;transition:.13s;}
+.rc-cat-btn.on{background:var(--acc);color:#fff;border-color:var(--acc);}
+.rc-item{background:var(--card);border-radius:16px;padding:16px;margin-bottom:10px;box-shadow:0 2px 12px rgba(0,0,0,.055);}
+.rc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.rc-name{font-size:17px;font-weight:900;}
+.rc-tags{display:flex;gap:6px;align-items:center;}
+.rc-tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--bg);color:var(--sub);}
+.rc-hot{background:#FFE5E3;color:var(--red);}
+.rc-ice{background:#E1F0FF;color:var(--acc);}
+.rc-recipe{font-size:13px;color:#555;line-height:1.8;white-space:pre-line;background:var(--bg);border-radius:10px;padding:12px;margin-bottom:10px;}
+.rc-price{font-size:15px;font-weight:900;color:var(--acc);}
+textarea.fin{border-bottom:none;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;}
+textarea.fin:focus{border-color:var(--acc);}
+
 /* 인쇄 숨김 */
 
 /* ── PWA 설치 배너 ── */
@@ -230,8 +246,62 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
   </div>
 </div>
 
+<!-- 지시 탭 -->
+<div class="page" id="pg-task"><div id="tk-body"></div></div>
+
+<!-- 대시보드 탭 -->
+<div class="page" id="pg-dash">
+  <div id="dh-sync" style="margin-bottom:12px;"></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">이달 예상 인건비</div><div class="stat-val" style="color:var(--green)" id="dh-cost">₩0</div></div>
+    <div class="stat"><div class="stat-lbl">이달 총 근무시간</div><div class="stat-val" style="color:var(--acc)" id="dh-hours">0H</div></div>
+    <div class="stat"><div class="stat-lbl">오늘 출근율</div><div class="stat-val" id="dh-rate">-</div></div>
+    <div class="stat"><div class="stat-lbl">이달 지각·결근</div><div class="stat-val" style="color:var(--red)" id="dh-late">0</div></div>
+  </div>
+  <div class="sec-hd"><div class="sec-t">일별 근무 인원 (스케줄)</div></div>
+  <div class="card"><div id="dh-days"></div></div>
+  <div class="sec-hd"><div class="sec-t">직원별 인건비</div></div>
+  <div class="card"><div id="dh-staff"></div></div>
+  <div class="sec-hd"><div class="sec-t">직원별 출근 성실도 (이번 달)</div></div>
+  <div class="card-flush" id="dh-att"></div>
+</div>
+
 <!-- 파트너 탭 -->
-<div class="page on" id="pg-partner">
+<!-- 오늘 탭 -->
+<div class="page on" id="pg-today">
+  <div class="card" style="background:linear-gradient(135deg,#0A84FF,#0055CC);color:#fff;">
+    <div style="font-size:12px;font-weight:700;opacity:.8;" id="td-date"></div>
+    <div style="font-size:22px;font-weight:900;margin:4px 0 12px;" id="td-greet">오늘도 수고 많으세요</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+      <div style="background:rgba(255,255,255,.16);border-radius:12px;padding:10px 4px;"><div style="font-size:11px;opacity:.85;">오늘 근무</div><div style="font-size:22px;font-weight:900;" id="td-n1">0</div></div>
+      <div style="background:rgba(255,255,255,.16);border-radius:12px;padding:10px 4px;"><div style="font-size:11px;opacity:.85;">출근 완료</div><div style="font-size:22px;font-weight:900;" id="td-n2">0</div></div>
+      <div style="background:rgba(255,255,255,.16);border-radius:12px;padding:10px 4px;"><div style="font-size:11px;opacity:.85;">아직 안 옴</div><div style="font-size:22px;font-weight:900;" id="td-n3">0</div></div>
+    </div>
+  </div>
+  <div class="sec-hd"><div class="sec-t">오늘 근무자</div></div>
+  <div class="card-flush" id="td-list"></div>
+  <div class="sec-hd"><div class="sec-t">오늘 근무 안 잡힌 직원 · 눌러서 바로 배정</div></div>
+  <div class="card-flush" id="td-off"></div>
+  <div class="sec-hd"><div class="sec-t">사장님 체크리스트</div></div>
+  <div id="td-join"></div>
+  <div id="td-req"></div>
+  <div class="card-flush" id="td-todo"></div>
+  <div class="sec-hd"><div class="sec-t">직원 출퇴근 보고 가져오기</div></div>
+  <div class="card">
+    <div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:10px;line-height:1.6;">직원이 문자·카톡으로 보낸 "출퇴근 보고"를 통째로 붙여넣고 [반영]을 누르면 출퇴근 기록에 들어가요. 직원 앱 링크는 <b>직원관리 탭</b>에서 보낼 수 있어요.</div>
+    <textarea id="rep-in" style="width:100%;height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:13px;font-family:inherit;outline:none;" placeholder="[김하나 출퇴근 보고]&#10;PF|2026-12-08|김하나|10:11|15:02"></textarea>
+    <button class="btn btn-a" style="margin-top:10px;" onclick="importReports()">📥 반영하기</button>
+  </div>
+  <div class="sec-hd"><div class="sec-t">직원 빠른 등록 (10초)</div></div>
+  <div class="card">
+    <div class="field"><label>이름</label><input class="fin" id="q-name" placeholder="예) 김하나"></div>
+    <div class="field"><label>연락처 (선택)</label><input class="fin" id="q-phone" type="tel" placeholder="010-0000-0000"></div>
+    <div class="field"><label>시급 (비우면 최저시급)</label><input class="fin" id="q-wage" type="number" placeholder="10030"></div>
+    <button class="btn btn-a" onclick="quickAdd()">➕ 바로 등록</button>
+  </div>
+</div>
+
+<div class="page" id="pg-partner">
   <div class="stats">
     <div class="stat"><div class="stat-lbl">총 파트너</div><div class="stat-val" style="color:var(--acc)" id="s-count">0명</div></div>
     <div class="stat"><div class="stat-lbl">이달 인건비</div><div class="stat-val" style="color:var(--green)" id="s-total">₩0</div></div>
@@ -246,11 +316,6 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
       <div class="field"><label>사업장 주소</label><input class="fin" id="biz-addr" placeholder="예: 광주 북구 용봉로 77" oninput="saveBiz()"></div>
       <div class="field"><label>연락처</label><input class="fin" id="biz-phone" placeholder="예: 062-000-0000" oninput="saveBiz()"></div>
       <div style="background:#E8F1FD;border-radius:10px;padding:10px 14px;font-size:12px;color:#0055CC;font-weight:600;">💡 입력한 정보가 근로계약서에 자동 반영돼요</div>
-      <div class="field" style="margin-top:14px;">
-        <label>매장 위치 (출퇴근 위치검증용)</label>
-        <div id="biz-loc-status" style="font-size:12.5px;color:var(--sub);font-weight:600;margin-bottom:8px;">위치 미등록 — 등록하면 매장에서 벗어난 출퇴근을 표시해드려요</div>
-        <button class="btn btn-o btn-sm" onclick="registerBizLocation()">📍 지금 이 위치를 매장 위치로 등록</button>
-      </div>
     </div>
   </div>
 
@@ -334,7 +399,7 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
       <div class="leg"><div class="leg-dot" style="background:#FFE5E3;border:1px solid #FF9999;"></div>🥕구인</div>
       <div class="leg" style="font-size:10px;">길게누르기=삭제</div>
     </div>
-    <div class="card" style="padding:12px;">
+    <div class="card" style="padding:14px;">
       <div class="cal-grid">
         <div class="dow s">일</div><div class="dow">월</div><div class="dow">화</div>
         <div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow sa">토</div>
@@ -365,6 +430,7 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
     <div class="stat"><div class="stat-lbl">이달 실지급액</div><div class="stat-val" style="color:var(--acc)" id="st-total">₩0</div></div>
     <div class="stat"><div class="stat-lbl">총 공제액</div><div class="stat-val" style="color:var(--red)" id="st-deduct">₩0</div></div>
   </div>
+  <div id="st-er" style="margin:0 15px 12px;padding:12px 14px;border-radius:14px;background:rgba(10,132,255,.08);font-size:12px;font-weight:700;line-height:1.6;color:var(--dark);"></div>
   <div class="sec">
     <div class="sec-hd">
       <span class="sec-t">파트너별 급여</span>
@@ -376,9 +442,9 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
     <div class="sec-hd"><span class="sec-t">4대보험 설정</span></div>
     <div class="card">
       <div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:12px;">주 15시간 이상 근무자 자동 적용 · 2026년 기준</div>
-      <div class="ins-row"><div><div class="ins-name">국민연금</div><div class="ins-sub">근로자 4.75% / 사업주 4.75%</div></div><div class="ins-r"><span class="ins-rate">4.75%</span><button class="tog on" id="t-pen" onclick="this.classList.toggle('on');renderSettle()"></button></div></div>
-      <div class="ins-row"><div><div class="ins-name">건강보험 (+장기요양)</div><div class="ins-sub">근로자 3.595% + 장기요양(건보료의 12.95%)</div></div><div class="ins-r"><span class="ins-rate">3.595%</span><button class="tog on" id="t-hea" onclick="this.classList.toggle('on');renderSettle()"></button></div></div>
-      <div class="ins-row"><div><div class="ins-name">고용보험</div><div class="ins-sub">근로자 0.9% / 사업주 1.05%~</div></div><div class="ins-r"><span class="ins-rate">0.9%</span><button class="tog on" id="t-emp" onclick="this.classList.toggle('on');renderSettle()"></button></div></div>
+      <div class="ins-row"><div><div class="ins-name">국민연금</div><div class="ins-sub">근로자 4.75% / 사업주 4.75% (2026)</div></div><div class="ins-r"><span class="ins-rate">4.75%</span><button class="tog on" id="t-pen" onclick="this.classList.toggle('on');renderSettle()"></button></div></div>
+      <div class="ins-row"><div><div class="ins-name">건강보험</div><div class="ins-sub">근로자 3.595% / 사업주 3.595% · 장기요양 13.14% 자동 포함</div></div><div class="ins-r"><span class="ins-rate">3.595%</span><button class="tog on" id="t-hea" onclick="this.classList.toggle('on');renderSettle()"></button></div></div>
+      <div class="ins-row"><div><div class="ins-name">고용보험</div><div class="ins-sub">근로자 0.9% / 사업주 1.15% (150인 미만)</div></div><div class="ins-r"><span class="ins-rate">0.9%</span><button class="tog on" id="t-emp" onclick="this.classList.toggle('on');renderSettle()"></button></div></div>
       <div class="ins-row"><div><div class="ins-name">소득세 (3.3%)</div><div class="ins-sub">프리랜서 원천징수</div></div><div class="ins-r"><span class="ins-rate">3.3%</span><button class="tog" id="t-inc" onclick="this.classList.toggle('on');renderSettle()"></button></div></div>
     </div>
   </div>
@@ -477,6 +543,106 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
   </div>
 </div>
 
+
+<!-- 레시피 탭 -->
+<div class="page" id="pg-recipe">
+  <div class="sec">
+    <div class="sec-hd">
+      <span class="sec-t">메뉴 레시피</span>
+      <button onclick="openRecipe()" style="background:var(--acc);color:#fff;border:none;font-size:12px;padding:7px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-family:'Pretendard',sans-serif;">+ 레시피 추가</button>
+    </div>
+    <!-- 카테고리 필터 -->
+    <div style="display:flex;gap:7px;overflow-x:auto;margin-bottom:14px;padding-bottom:3px;-webkit-overflow-scrolling:touch;" id="rc-cats">
+      <button class="rc-cat-btn on" onclick="filterRecipe('전체',this)">전체</button>
+      <button class="rc-cat-btn" onclick="filterRecipe('에스프레소',this)">에스프레소</button>
+      <button class="rc-cat-btn" onclick="filterRecipe('우유음료',this)">우유음료</button>
+      <button class="rc-cat-btn" onclick="filterRecipe('티·에이드',this)">티·에이드</button>
+      <button class="rc-cat-btn" onclick="filterRecipe('스무디·쉐이크',this)">스무디</button>
+      <button class="rc-cat-btn" onclick="filterRecipe('디저트',this)">디저트</button>
+      <button class="rc-cat-btn" onclick="filterRecipe('기타',this)">기타</button>
+    </div>
+    <div id="recipe-list">
+      <div class="empty"><div class="ei">☕</div><div class="et">레시피를 추가해보세요</div></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 직원 관리 탭 -->
+<div class="page" id="pg-staff">
+  <div class="card" id="sync-card">
+    <div style="font-size:15px;font-weight:900;margin-bottom:4px;">🔗 직원 앱 자동 연결</div>
+    <div style="font-size:12px;color:var(--sub);font-weight:600;line-height:1.6;margin-bottom:12px;">직원이 출근 버튼을 누르면 사장님 폰에 바로 뜨고, 직원 폰에는 내 근무 스케줄이 보여요. 무료 Firebase를 한 번만 연결하면 돼요.</div>
+    <div id="sync-status" style="font-size:13px;font-weight:800;margin-bottom:10px;"></div>
+    <div class="field"><label>Firebase 데이터베이스 주소</label><input class="fin" id="sync-url" placeholder="https://내프로젝트-default-rtdb.firebaseio.com" oninput="" ></div>
+    <div class="btn-row"><button class="btn btn-a btn-sm" style="flex:1" onclick="syncSave()">연결 저장·테스트</button><button class="btn btn-out btn-sm" style="flex:1" onclick="syncOff()">연결 끊기</button></div>
+    <details style="margin-top:12px;font-size:12px;color:var(--sub);font-weight:600;line-height:1.8;"><summary style="font-weight:800;color:var(--dark);cursor:pointer;">처음이라면: 3분 설정 방법</summary>
+      1) firebase.google.com 접속 → 구글 로그인 → "프로젝트 만들기"(애널리틱스 끔)<br>
+      2) 왼쪽 메뉴 "빌드 → Realtime Database" → "데이터베이스 만들기" → 위치 아무거나 → "테스트 모드로 시작"<br>
+      3) 화면 위쪽의 주소(https://…firebaseio.com)를 복사해 위 칸에 붙여넣고 [연결 저장·테스트]<br>
+      4) <b>"규칙" 탭</b>에서 내용을 모두 지우고 아래로 바꾼 뒤 "게시". 직원이 다른 직원의 급여를 훔쳐보지 못하게 막고, 30일 만료도 없어져요.<br>
+      <pre style="background:var(--bg);padding:10px;border-radius:10px;overflow-x:auto;font-size:11px;line-height:1.5;color:var(--dark);">{
+ "rules": {
+  "pf": { "$code": {
+   "ping": {".read": true, ".write": true},
+   "att":  {".read": true, ".write": true},
+   "ack":  {".read": true, ".write": true},
+   "join":  {".read": true, ".write": true},
+   "lang":  {".read": true, ".write": true},
+   "req":   {".read": true, ".write": true},
+   "reqres":{".read": true, ".write": true},
+   "push":  {".read": true, ".write": true},
+   "tasks": {".read": true, ".write": true},
+   "done":  {".read": true, ".write": true},
+   "me": { "$k": {".read": true, ".write": true} }
+  } }
+ }
+}</pre>
+      5) 직원관리 탭에서 직원 앱 링크를 <b>다시</b> 보내세요. 링크마다 그 직원 전용 비밀코드가 들어 있어요.
+    </details>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">총 직원</div><div class="stat-val" style="color:var(--acc)" id="st-cnt">0명</div></div>
+    <div class="stat"><div class="stat-lbl">평균 시급</div><div class="stat-val" style="color:var(--green)" id="st-avg">₩0</div></div>
+  </div>
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-t">직원 목록</span></div>
+    <div class="card-flush" id="staff-list">
+      <div class="empty"><div class="ei">👤</div><div class="et">등록된 직원이 없어요</div></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-hd"><span class="sec-t">직원 추가</span></div>
+    <div class="card">
+      <div class="field"><label>이름</label><input class="fin" id="s-name" placeholder="홍길동"></div>
+      <div class="field"><label>연락처</label><input class="fin" id="s-phone" placeholder="010-0000-0000"></div>
+      <div class="field"><label>직무</label>
+        <select class="fsel" id="s-role">
+          <option>바리스타</option><option>홀서빙</option><option>주방보조</option>
+          <option>헤어디자이너</option><option>네일아티스트</option><option>필라테스강사</option><option>기타</option>
+        </select>
+      </div>
+      <div class="field"><label>시급 (원)</label><input class="fin" id="s-wage" type="number" placeholder="10030"></div>
+      <div class="field"><label>입사일</label><input class="fin" id="s-start" type="date"></div>
+      <div class="field"><label>청소 구역</label>
+        <select class="fsel" id="s-clean">
+          <option value="홀 전체">홀 전체</option><option value="카운터·바">카운터·바</option>
+          <option value="화장실">화장실</option><option value="주방">주방</option>
+          <option value="전체">전체 순환</option><option value="없음">없음</option>
+        </select>
+      </div>
+      <div class="field"><label>복장</label>
+        <select class="fsel" id="s-dress">
+          <option value="유니폼 착용">유니폼 착용</option><option value="앞치마 착용">앞치마 착용</option>
+          <option value="단정한 캐주얼">단정한 캐주얼</option><option value="올블랙">올블랙</option><option value="자유복장">자유복장</option>
+        </select>
+      </div>
+      <div class="field"><label>메모</label><input class="fin" id="s-memo" placeholder="특이사항"></div>
+      <button class="btn btn-a" onclick="addStaff()" style="margin-top:4px;">+ 직원 추가하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 역량평가 모달 -->
 <div class="modal-bg" id="eval-modal">
   <div class="modal-box">
@@ -497,22 +663,121 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
   </div>
 </div>
 
+
+<!-- 직원 수정 모달 -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal-box">
+    <div class="mh"></div>
+    <div class="mt" id="edit-title">직원 정보 수정</div>
+    <div class="field"><label>이름</label><input class="fin" id="e-name" placeholder="홍길동"></div>
+    <div class="field"><label>연락처</label><input class="fin" id="e-phone" placeholder="010-0000-0000"></div>
+    <div class="field"><label>직무</label>
+      <select class="fsel" id="e-role">
+        <option>바리스타</option><option>홀서빙</option><option>주방보조</option>
+        <option>헤어디자이너</option><option>네일아티스트</option><option>필라테스강사</option><option>기타</option>
+      </select>
+    </div>
+    <div class="field"><label>청소 담당 구역</label>
+      <select class="fsel" id="e-clean">
+        <option value="홀 전체">홀 전체</option>
+        <option value="카운터·바">카운터·바</option>
+        <option value="화장실">화장실</option>
+        <option value="주방">주방</option>
+        <option value="전체">전체 순환</option>
+        <option value="없음">없음</option>
+      </select>
+    </div>
+    <div class="field"><label>복장 규정</label>
+      <select class="fsel" id="e-dress">
+        <option value="유니폼 착용">유니폼 착용</option>
+        <option value="앞치마 착용">앞치마 착용</option>
+        <option value="단정한 캐주얼">단정한 캐주얼</option>
+        <option value="올블랙">올블랙</option>
+        <option value="자유복장">자유복장</option>
+      </select>
+    </div>
+    <div class="field"><label>시급 (원)</label><input class="fin" id="e-wage" type="number" placeholder="10030"></div>
+    <div class="field"><label>메모</label><input class="fin" id="e-memo" placeholder="특이사항 메모"></div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-out" style="flex:1" onclick="closeEdit()">취소</button>
+      <button class="btn btn-a" style="flex:1" onclick="saveEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 레시피 모달 -->
+<div class="modal-bg" id="recipe-modal">
+  <div class="modal-box">
+    <div class="mh"></div>
+    <div class="mt">레시피 추가</div>
+    <div class="field"><label>메뉴 이름</label><input class="fin" id="rc-name" placeholder="예: 아메리카노"></div>
+    <div class="field"><label>카테고리</label>
+      <select class="fsel" id="rc-cat">
+        <option>에스프레소</option><option>우유음료</option><option>티·에이드</option>
+        <option>스무디·쉐이크</option><option>디저트</option><option>기타</option>
+      </select>
+    </div>
+    <div class="field"><label>재료 및 레시피</label>
+      <textarea class="fin" id="rc-recipe" placeholder="예: 에스프레소 2샷 + 물 200ml&#10;얼음 가득 → 에스프레소 먼저" style="height:120px;resize:none;line-height:1.6;"></textarea>
+    </div>
+    <div class="field"><label>온도</label>
+      <select class="fsel" id="rc-temp">
+        <option>HOT</option><option>ICE</option><option>HOT/ICE</option>
+      </select>
+    </div>
+    <div class="field"><label>가격 (원)</label><input class="fin" id="rc-price" type="number" placeholder="4500"></div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-out" style="flex:1" onclick="closeRecipe()">취소</button>
+      <button class="btn btn-a" style="flex:1" onclick="saveRecipe()">저장</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 30분 단위 시간 입력 모달 -->
+<div class="modal-bg" id="time-modal">
+  <div class="modal-box">
+    <div class="mh"></div>
+    <div class="mt" id="tm-title">근무 시간 입력</div>
+    <div style="background:var(--bg);border-radius:14px;padding:16px;margin-bottom:16px;">
+      <div class="field" style="margin-bottom:14px;">
+        <label>출근 시간</label>
+        <select class="fsel" id="tm-in" style="border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;" onchange="calcTmHours()"></select>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>퇴근 시간</label>
+        <select class="fsel" id="tm-out" style="border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;" onchange="calcTmHours()"></select>
+      </div>
+    </div>
+    <div id="tm-calc" style="background:#E8F1FD;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:15px;font-weight:800;color:#0055CC;text-align:center;">근무시간: 0시간 0분</div>
+    <div class="btn-row">
+      <button class="btn btn-out" style="flex:1" onclick="closeTimeModal()">취소</button>
+      <button class="btn btn-a" style="flex:1" onclick="saveTimeSlot()">저장</button>
+    </div>
+  </div>
+</div>
+
 <div id="print-area"></div>
 <div class="toast" id="toast"></div>
 
 <div class="tabbar">
   <div class="tb-row">
-    <button class="tb on" onclick="showPg('partner',this)"><div class="tb-icon">👥</div><div class="tb-lbl">파트너</div></button>
+    <button class="tb on" onclick="showPg('today',this)"><div class="tb-icon">🏠</div><div class="tb-lbl">오늘</div></button>
+    <button class="tb" onclick="showPg('dash',this)"><div class="tb-icon">📊</div><div class="tb-lbl">대시보드</div></button>
+    <button class="tb" onclick="showPg('task',this)"><div class="tb-icon">📣</div><div class="tb-lbl">지시</div></button>
+    <button class="tb" onclick="showPg('partner',this)"><div class="tb-icon">👥</div><div class="tb-lbl">파트너</div></button>
     <button class="tb" onclick="showPg('schedule',this)"><div class="tb-icon">🗓️</div><div class="tb-lbl">스케줄</div></button>
     <button class="tb" onclick="showPg('settle',this)"><div class="tb-icon">💰</div><div class="tb-lbl">정산</div></button>
     <button class="tb" onclick="showPg('att',this)"><div class="tb-icon">⏱️</div><div class="tb-lbl">출퇴근</div></button>
     <button class="tb" onclick="showPg('daangn',this)"><div class="tb-icon">🥕</div><div class="tb-lbl">당근</div></button>
+    <button class="tb" onclick="showPg('recipe',this)"><div class="tb-icon">☕</div><div class="tb-lbl">레시피</div></button>
+    <button class="tb" onclick="showPg('staff',this)"><div class="tb-icon">👤</div><div class="tb-lbl">직원관리</div></button>
   </div>
 </div>
 
 <script>
 // ── 상수 ──
-const MIN_WAGE = 10320; /* 2026년 고시 최저시급 (2025년 10,030원 → 2026년 10,320원, 2.9% 인상) */
+const MIN_WAGE = 10030;
 const COLORS = ['#0A84FF','#30D158','#FF9F0A','#FF453A','#BF5AF2','#5AC8FA','#FF6F0F','#64D2FF'];
 const LABELS = ['','AM','PM','FL','구인'];
 const QS = [
@@ -537,7 +802,7 @@ var evalIdx = -1;
 var selIdx = 0;
 var extras = [];
 var unit = 5;
-var biz = {name:'',owner:'',addr:'',phone:'',lat:null,lng:null};
+var biz = {name:'',owner:'',addr:'',phone:''};
 var attData = {};
 var dqText = '';
 var daangnText = '';
@@ -547,79 +812,38 @@ function $(id){ return document.getElementById(id); }
 function fmt(n){ return Math.round(n).toLocaleString(); }
 function getM(){ return $('base-month').value; }
 function key(){ return 'pf4_'+getM(); }
-function save(){ localStorage.setItem(key(), JSON.stringify(partners)); cloudPush('PartflowPartners', partners, 'partners'); }
-function saveAtt(){ localStorage.setItem('pf4_att', JSON.stringify(attData)); cloudPush('PartflowAttendance', attData, 'att'); }
+function save(){ localStorage.setItem(key(), JSON.stringify(partners)); }
+function saveAtt(){ localStorage.setItem('pf4_att', JSON.stringify(attData)); }
 function saveBiz(){ 
   biz.name = ($('biz-name')||{value:''}).value;
   biz.owner = ($('biz-owner')||{value:''}).value;
   biz.addr = ($('biz-addr')||{value:''}).value;
   biz.phone = ($('biz-phone')||{value:''}).value;
   localStorage.setItem('pf4_biz', JSON.stringify(biz));
-  cloudPush('PartflowBiz', biz, 'biz');
 }
-function getH(v){ if(v===0||v===4) return 0; if(v===3) return unit*2; return unit; }
+function getH(v){
+  if(v===null||v===undefined||v===0) return 0;
+  if(typeof v==='object') return Math.round(v.mins/60*10)/10;
+  if(v===4) return 0;
+  if(v===3) return unit*2;
+  return unit;
+}
 function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2200); }
-
-// ── 클라우드 동기화 (Wix CMS via Netlify Function) ──
-var CLOUD_API = 'https://partflow-kr.netlify.app/.netlify/functions/data';
-var BIZ_KEY = 'default';
-var cloudIds = { partners:null, att:null, biz:null };
-
-function cloudPush(collection, blobObj, idKey){
-  var body = { businessKey: BIZ_KEY, blob: JSON.stringify(blobObj) };
-  if(cloudIds[idKey]){
-    fetch(CLOUD_API, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({collection:collection, id:cloudIds[idKey], item:body})}).catch(function(){});
-  } else {
-    fetch(CLOUD_API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({collection:collection, item:body})})
-      .then(function(r){return r.json();})
-      .then(function(d){ if(d && d.ok && d.item && d.item.id) cloudIds[idKey] = d.item.id; })
-      .catch(function(){});
-  }
-}
-
-function cloudPull(collection, idKey){
-  return fetch(CLOUD_API + '?collection=' + collection + '&businessKey=' + BIZ_KEY)
-    .then(function(r){return r.json();})
-    .then(function(d){
-      if(d && d.ok && d.items && d.items.length){
-        var item = d.items[0];
-        cloudIds[idKey] = item._id;
-        return item.blob ? JSON.parse(item.blob) : null;
-      }
-      return null;
-    })
-    .catch(function(){ return null; });
-}
 
 // ── 초기화 ──
 function loadData(){
   var d = localStorage.getItem(key());
   partners = d ? JSON.parse(d) : [];
   var a = localStorage.getItem('pf4_att');
+  loadRecipes();
   attData = a ? JSON.parse(a) : {};
   var b = localStorage.getItem('pf4_biz');
-  if(b){ biz=JSON.parse(b); if($('biz-name')){$('biz-name').value=biz.name||'';$('biz-owner').value=biz.owner||'';$('biz-addr').value=biz.addr||'';$('biz-phone').value=biz.phone||'';} updateBizLocStatus(); }
+  if(b){ biz=JSON.parse(b); if($('biz-name')){$('biz-name').value=biz.name||'';$('biz-owner').value=biz.owner||'';$('biz-addr').value=biz.addr||'';$('biz-phone').value=biz.phone||'';} }
   var u = localStorage.getItem('pf4_unit');
   if(u){ unit=parseInt(u); document.querySelectorAll('.tu-btn').forEach(function(btn){btn.classList.toggle('on',parseInt(btn.textContent)===unit);}); updateUnitDesc(); }
+  loadSync();
   renderAll();
-
-  // 클라우드에서 최신 데이터 받아와서 다른 기기 변경사항 반영 (로컬 캐시는 오프라인 폴백용으로 유지)
-  Promise.all([
-    cloudPull('PartflowPartners','partners'),
-    cloudPull('PartflowAttendance','att'),
-    cloudPull('PartflowBiz','biz')
-  ]).then(function(res){
-    var cp=res[0], ca=res[1], cb=res[2];
-    var changed=false;
-    if(cp){ partners=cp; localStorage.setItem(key(), JSON.stringify(partners)); changed=true; }
-    if(ca){ attData=ca; localStorage.setItem('pf4_att', JSON.stringify(attData)); changed=true; }
-    if(cb){ biz=cb; localStorage.setItem('pf4_biz', JSON.stringify(biz));
-      if($('biz-name')){$('biz-name').value=biz.name||'';$('biz-owner').value=biz.owner||'';$('biz-addr').value=biz.addr||'';$('biz-phone').value=biz.phone||'';}
-      updateBizLocStatus();
-      changed=true;
-    }
-    if(changed) renderAll();
-  });
+  startSync();
 }
 
 function renderAll(){
@@ -629,6 +853,9 @@ function renderAll(){
   renderSettle();
   renderPrintList();
   renderAtt();
+  renderStaff();
+  renderToday();
+  renderDash();
   updateStats();
 }
 
@@ -642,6 +869,12 @@ function showPg(id, btn){
   if(id==='settle'){ renderSettle(); renderPrintList(); }
   if(id==='schedule'){ renderCalChips(); renderCalendar(); }
   if(id==='att'){ renderAtt(); }
+  if(id==='recipe'){ renderRecipes(); }
+  if(id==='staff'){ renderStaff(); }
+  if(id==='today'){ renderToday(); renderJoin(); pullJoin(); renderReq(); pullReq(); }
+  if(id==='dash'){ renderDash(); }
+  if(id==='task'){ renderTask(); routineAuto(); }
+  if(id==='staff'){ renderSyncCard(); }
 }
 
 function updateStats(){
@@ -705,6 +938,7 @@ function renderPartners(){
     html+='<div class="pi-wage" onclick="editWage('+i+')">₩'+p.wage.toLocaleString()+' ✏️</div>';
     if(p.wage<MIN_WAGE) html+='<span style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:#FFE5E3;color:var(--red);">최저시급↓</span>';
     html+='<div class="chips">';
+    html+='<button class="chip ch-b" onclick="openEditP('+i+')">수정✏️</button>';
     html+='<button class="chip ch-b" onclick="openEval('+i+')">평가</button>';
     html+='<button class="chip ch-k" onclick="sendKakao('+i+')">💬</button>';
     html+='<button class="chip ch-r" onclick="delP('+i+')">삭제</button>';
@@ -835,9 +1069,12 @@ function renderCalendar(){
     var tags='';
     partners.forEach(function(p,pi){
       var v=p.schedule[d]||0;
-      if(v>0){
-        var tc=v===1?'t-am':v===2?'t-pm':v===3?'t-fl':'t-hi';
-        tags+='<div class="ctag '+tc+'" style="border-left:2px solid '+p.color+';" onclick="event.stopPropagation();schKakao('+pi+','+d+')">'+p.name[0]+' '+LABELS[v]+' 💬</div>';
+      if(v!==0&&v!==null&&v!==undefined){
+        var isObj = typeof v==='object';
+        var tc = isObj?'t-am':'t-am';
+        if(!isObj){ tc=v===1?'t-am':v===2?'t-pm':v===3?'t-fl':'t-hi'; }
+        var lbl = isObj?(v.in.substring(0,5)+'~'+v.out.substring(0,5)):LABELS[v];
+        tags+='<div class="ctag '+tc+'" style="border-left:2px solid '+p.color+';font-size:7px;" onclick="event.stopPropagation();schKakao('+pi+','+d+')">'+p.name[0]+' '+lbl+'</div>';
       }
     });
     html+='<div class="'+cls+'" onclick="tapDay('+d+')" oncontextmenu="event.preventDefault();delDay('+d+')" ontouchstart="startL('+d+')" ontouchend="clearL()">';
@@ -856,15 +1093,12 @@ function startL(d){ lt=setTimeout(function(){delDay(d);if(navigator.vibrate)navi
 function clearL(){ clearTimeout(lt); }
 function tapDay(d){
   if(!partners.length)return;
-  var p=partners[selIdx]; var cur=p.schedule[d]||0; var nv=(cur+1)%5;
-  p.schedule[d]=nv; save(); renderCalendar();
-  if(nv===4) genQuick(selIdx,d);
-  else{ $('dq').style.display='none'; if(nv>0) toast(p.name+' '+d+'일 '+LABELS[nv]+' 등록'); }
+  openTimeModal(d);
 }
 function delDay(d){
   if(!partners.length)return;
   var p=partners[selIdx]; if(!(p.schedule[d]||0))return;
-  p.schedule[d]=0; save(); renderCalendar(); $('dq').style.display='none'; toast(p.name+' '+d+'일 삭제됨');
+  p.schedule[d]=0; save(); renderCalendar(); $('dq').style.display='none'; toast(p.name+' '+d+'일 삭제됨 🗑️');
 }
 function clearSch(){
   if(!partners.length)return;
@@ -921,7 +1155,7 @@ function printSch(){
   w.document.write('<div class="sub">'+y+'년 '+mo+'월 · 파트너 '+partners.length+'명 · 출력일: '+new Date().toLocaleDateString('ko-KR')+'<\/div>');
   w.document.write('<div class="leg"><div class="leg" style="gap:4px;"><div class="lb" style="background:#E1F0FF"><\/div>AM<\/div><div class="leg" style="gap:4px;"><div class="lb" style="background:#FFF3E0"><\/div>PM<\/div><div class="leg" style="gap:4px;"><div class="lb" style="background:#E3F9EA"><\/div>FULL<\/div><div class="leg" style="gap:4px;"><div class="lb" style="background:#FFE5E3"><\/div>구인<\/div><\/div>');
   w.document.write('<table><thead><tr><th style="text-align:left;padding:6px 8px;min-width:80px;">파트너<\/th>'+headers+'<th style="min-width:32px;text-align:center;">합계<\/th><\/tr><\/thead><tbody>'+rows+'<\/tbody><\/table>');
-  w.document.write('<button onclick="window.print()">🖨️ 인쇄하기<\/button><\/body><\/html>');
+  w.document.write('<button onclick="window.print()" style="margin-right:8px;">🖨️ 인쇄하기<\/button><button onclick="window.close()" style="padding:9px 20px;background:#666;color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;">← 닫기<\/button><\/body><\/html>');
   w.document.close();
 }
 
@@ -942,16 +1176,18 @@ function calcSettle(){
   });
 }
 function isOn(id){ return $(id).classList.contains('on'); }
+/* 4대보험 요율 — 2026년 기준 (매년 1·7월 확인 필요) */
+var RATE={pen:.0475, hea:.03595, ltc:.1314, emp:.009, erEmp:.0115};
 function calcIns(gross,totalH){
-  /* 2026년 근로자 부담 요율: 국민연금 4.75%, 건강보험 3.595%, 고용보험 0.9% (동일)
-     장기요양보험은 건강보험료의 약 12.95% (2026년 기준, 공단 최종 고시 확인 권장) */
   var o15=totalH>=15;
-  var pen=o15&&isOn('t-pen')?Math.round(gross*.0475):0;
-  var hea=o15&&isOn('t-hea')?Math.round(gross*.03595):0;
-  var ltc=o15&&isOn('t-hea')?Math.round(hea*.1295):0;
-  var emp=o15&&isOn('t-emp')?Math.round(gross*.009):0;
+  var pen=o15&&isOn('t-pen')?Math.round(gross*RATE.pen):0;
+  var hea=o15&&isOn('t-hea')?Math.round(gross*RATE.hea):0;
+  var ltc=hea?Math.round(hea*RATE.ltc):0;
+  var emp=o15&&isOn('t-emp')?Math.round(gross*RATE.emp):0;
   var inc=isOn('t-inc')?Math.round(gross*.033):0;
-  return{pen:pen,hea:hea,ltc:ltc,emp:emp,inc:inc,tot:pen+hea+ltc+emp+inc};
+  var er={pen:pen?Math.round(gross*RATE.pen):0,hea:hea?Math.round(gross*RATE.hea):0,emp:emp?Math.round(gross*RATE.erEmp):0};
+  er.ltc=er.hea?Math.round(er.hea*RATE.ltc):0; er.tot=er.pen+er.hea+er.ltc+er.emp;
+  return{pen:pen,hea:hea,ltc:ltc,emp:emp,inc:inc,tot:pen+hea+ltc+emp+inc,er:er};
 }
 function addExtra(){
   var name=$('ex-name').value.trim(); var amt=parseInt($('ex-amt').value)||0;
@@ -974,7 +1210,7 @@ function renderSettle(){
   var data=calcSettle(); var el=$('settle-cards');
   if(!data.length){ el.innerHTML='<div class="empty"><div class="ei">💰</div><div class="et">파트너를 등록하세요</div></div>'; $('st-total').textContent='₩0'; $('st-deduct').textContent='₩0'; return; }
   var exTot=extras.reduce(function(a,b){return a+b.amt;},0);
-  var gNet=0,gDed=0;
+  var gNet=0,gDed=0,gEr=0;
   var html='';
   data.forEach(function(d,i){
     var ins=calcIns(d.ttl,d.totalH); var ded=ins.tot+exTot; var net=Math.max(0,Math.round(d.ttl)-ded);
@@ -994,11 +1230,13 @@ function renderSettle(){
     if(ins.inc>0) html+='<div class="sc-row"><span class="sc-lbl">- 소득세(3.3%)</span><span class="sc-v r">₩'+ins.inc.toLocaleString()+'</span></div>';
     extras.forEach(function(e){ html+='<div class="sc-row"><span class="sc-lbl">- '+e.name+'</span><span class="sc-v r">₩'+e.amt.toLocaleString()+'</span></div>'; });
     html+='<div class="sc-row tot"><span>실수령액</span><span class="sc-v">₩'+net.toLocaleString()+'</span></div>';
+    if(ins.er.tot>0){ html+='<div class="sc-row" style="opacity:.75;"><span class="sc-lbl">🏢 사업주 부담 4대보험(예상)</span><span class="sc-v">₩'+ins.er.tot.toLocaleString()+'</span></div>'; gEr+=ins.er.tot; }
     html+='</div></div>';
   });
   el.innerHTML=html;
   $('st-total').textContent='₩'+gNet.toLocaleString();
   $('st-deduct').textContent='₩'+gDed.toLocaleString();
+  var ec=$('st-er'); if(ec) ec.innerHTML='🏢 이번 달 사업주 부담 4대보험(예상) <b>₩'+gEr.toLocaleString()+'</b><br><span style="font-weight:600;">산재보험(업종별 요율)·4대보험 신고/납부는 공단에서 직접 해야 해요. 이 금액은 고지서 확인용 참고값이에요.</span>';
 }
 function renderPrintList(){
   var el=$('print-list');
@@ -1019,7 +1257,7 @@ function printContract(i){
   var m=getM(); var mo=parseInt(m.split('-')[1]); var y=parseInt(m.split('-')[0]);
   var today=y+'년 '+mo+'월 '+new Date().getDate()+'일';
   var totalH=p.schedule.reduce(function(a,v){return a+getH(v);},0);
-  var ins4=totalH>=15?'국민연금(4.75%)·건강보험(3.595%)·장기요양·고용보험(0.9%)·산재보험':'주 15시간 미만 — 4대보험 미적용';
+  var ins4=totalH>=15?'국민연금(4.75%)·건강보험(3.595%)+장기요양·고용보험(0.9%)·산재보험':'주 15시간 미만 — 4대보험 미적용';
   var weekly=totalH>=15?'주휴수당 포함 (근로기준법 제55조)':'주휴수당 미적용 (주 15시간 미만)';
   var bn=biz.name||'PARTFLOW 운영 사업장';
   var bo=biz.owner||'_______________';
@@ -1039,7 +1277,7 @@ function printContract(i){
   w.document.write('<div style="font-size:11px;color:#555;margin-top:4px;">'+(p.wage>=MIN_WAGE?'✅ 2026년 법정 최저시급(₩10,030) 이상 적용':'⚠️ 최저시급 미달 — 근로기준법 위반 가능')+'<\/div>');
   w.document.write('<div style="font-size:11px;color:#555;margin-top:4px;">역량평가 점수: '+p.score+'점 / 60점<\/div><\/div>');
   w.document.write('<table><tr><th>기본 산정<\/th><td>시급 × 근무시간 (월별 스케줄 기준)<\/td><\/tr><tr><th>주휴수당<\/th><td>주 15시간 이상 시 자동 산정 (근로기준법 제55조)<\/td><\/tr><tr><th>지급 방법<\/th><td>근로자 지정 계좌 직접 지급 (근로기준법 제43조)<\/td><\/tr><tr><th>지급일<\/th><td>매월 10일 (익월 정산) — 공휴일이면 전일 지급<\/td><\/tr><tr><th>초과근무<\/th><td>법정근로시간 초과 시 통상임금의 50% 가산 (근로기준법 제56조)<\/td><\/tr><\/table>');
-  w.document.write('<div class="st">제4조 사회보험<\/div><table><tr><th>적용 현황<\/th><td>'+ins4+'<\/td><\/tr><tr><th>국민연금<\/th><td>근로자 4.75% / 사업주 4.75%<\/td><\/tr><tr><th>건강보험<\/th><td>근로자 3.595% / 사업주 3.595%<\/td><\/tr><tr><th>장기요양보험<\/th><td>건강보험료의 12.95% (근로자·사업주 각 절반)<\/td><\/tr><tr><th>고용보험<\/th><td>근로자 0.9% / 사업주 1.05%~1.65%<\/td><\/tr><tr><th>산재보험<\/th><td>전액 사업주 부담<\/td><\/tr><\/table>');
+  w.document.write('<div class="st">제4조 사회보험<\/div><table><tr><th>적용 현황<\/th><td>'+ins4+'<\/td><\/tr><tr><th>국민연금<\/th><td>근로자 4.5% / 사업주 4.5%<\/td><\/tr><tr><th>건강보험<\/th><td>근로자 3.595% / 사업주 3.595% (+장기요양 13.14%)<\/td><\/tr><tr><th>고용보험<\/th><td>근로자 0.9% / 사업주 1.05%~1.65%<\/td><\/tr><tr><th>산재보험<\/th><td>전액 사업주 부담<\/td><\/tr><\/table>');
   w.document.write('<div class="st">제5조 계약기간<\/div><table><tr><th>계약 형태<\/th><td>기간의 정함이 없는 근로계약<\/td><\/tr><tr><th>계약 시작일<\/th><td>'+(p.startDate||today)+' 이후 실제 근무 개시일<\/td><\/tr><tr><th>해지 통보<\/th><td>일방 해지 시 30일 전 사전 통보 (근로기준법 제26조)<\/td><\/tr><\/table>');
   w.document.write('<div class="st">제6조 청소 및 위생관리 의무<\/div>');
   w.document.write('<table><tr><th>담당 구역<\/th><td>'+( p.clean||'별도 협의')+' — 근무 시작 전·후 담당구역 청소 필수<\/td><\/tr>');
@@ -1087,47 +1325,7 @@ function printPayslip(i){
   w.document.close();
 }
 
-// ── 위치검증 ──
-function haversine(lat1,lng1,lat2,lng2){
-  var R=6371000, toRad=function(d){return d*Math.PI/180;};
-  var dLat=toRad(lat2-lat1), dLng=toRad(lng2-lng1);
-  var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)*Math.sin(dLng/2);
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-}
-function updateBizLocStatus(){
-  var el=$('biz-loc-status'); if(!el) return;
-  if(biz.lat && biz.lng){ el.textContent='📍 매장 위치 등록됨 — 출퇴근 시 거리 표시돼요'; el.style.color='var(--green)'; }
-  else { el.textContent='위치 미등록 — 등록하면 매장에서 벗어난 출퇴근을 표시해드려요'; el.style.color='var(--sub)'; }
-}
-function registerBizLocation(){
-  if(!navigator.geolocation){ toast('이 브라우저는 위치 기능을 지원하지 않아요'); return; }
-  toast('위치 확인 중…');
-  navigator.geolocation.getCurrentPosition(function(pos){
-    biz.lat=pos.coords.latitude; biz.lng=pos.coords.longitude;
-    localStorage.setItem('pf4_biz', JSON.stringify(biz));
-    cloudPush('PartflowBiz', biz, 'biz');
-    updateBizLocStatus();
-    toast('✅ 매장 위치 등록됐어요');
-  }, function(err){
-    toast('위치 확인 실패 — 브라우저 위치 권한을 확인해주세요');
-  }, {enableHighAccuracy:true, timeout:8000});
-}
-function withGeo(cb){
-  if(!navigator.geolocation){ cb(null,null); return; }
-  navigator.geolocation.getCurrentPosition(
-    function(pos){ cb(pos.coords.latitude, pos.coords.longitude); },
-    function(){ cb(null,null); },
-    {enableHighAccuracy:true, timeout:6000}
-  );
-}
-function locNote(lat,lng){
-  if(!lat||!biz.lat) return '';
-  var d=Math.round(haversine(biz.lat,biz.lng,lat,lng));
-  if(d>200) return ' · <span style="color:var(--red);font-weight:800;">⚠ 매장에서 '+d+'m</span>';
-  return ' · <span style="color:var(--green);font-weight:700;">매장 반경 내</span>';
-}
-
-
+// ── 출퇴근 ──
 function getTodayKey(){var n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
 function getNowTime(){var n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
 function calcWorkH(inT,outT){if(!inT||!outT)return 0;var ih=parseInt(inT.split(':')[0]),im=parseInt(inT.split(':')[1]),oh=parseInt(outT.split(':')[0]),om=parseInt(outT.split(':')[1]);return Math.round(((oh*60+om)-(ih*60+im))/60*10)/10;}
@@ -1137,25 +1335,15 @@ function checkIn(i){
   if(!attData[today])attData[today]={};
   if(!attData[today][i])attData[today][i]={};
   if(attData[today][i].in){toast(p.name+'님은 이미 출근했어요!');return;}
-  var t=getNowTime();
-  attData[today][i].in=t;saveAtt();renderAtt();
-  toast('✅ '+p.name+' 출근! '+t);
-  withGeo(function(lat,lng){
-    if(lat){ attData[today][i].inLat=lat; attData[today][i].inLng=lng; saveAtt(); renderAtt();
-      if(biz.lat){ var d=Math.round(haversine(biz.lat,biz.lng,lat,lng)); if(d>200) toast('⚠ '+p.name+'님 매장에서 '+d+'m 떨어진 곳에서 출근했어요'); }
-    }
-  });
+  attData[today][i].in=getNowTime();saveAtt();renderAtt();
+  toast('✅ '+p.name+' 출근! '+attData[today][i].in);
 }
 function checkOut(i){
   var p=partners[i];var today=getTodayKey();
   if(!(attData[today]&&attData[today][i]&&attData[today][i].in)){toast(p.name+'님은 아직 출근 전이에요!');return;}
   if(attData[today][i].out){toast(p.name+'님은 이미 퇴근했어요!');return;}
-  var t=getNowTime();
-  attData[today][i].out=t;saveAtt();renderAtt();
-  toast('👋 '+p.name+' 퇴근! 근무 '+calcWorkH(attData[today][i].in,t)+'시간');
-  withGeo(function(lat,lng){
-    if(lat){ attData[today][i].outLat=lat; attData[today][i].outLng=lng; saveAtt(); renderAtt(); }
-  });
+  attData[today][i].out=getNowTime();saveAtt();renderAtt();
+  toast('👋 '+p.name+' 퇴근! 근무 '+calcWorkH(attData[today][i].in,attData[today][i].out)+'시간');
 }
 function renderAtt(){
   renderQRChips();
@@ -1171,7 +1359,7 @@ function renderAtt(){
     var btn=!hi?'<button class="att-btn btn-in" onclick="checkIn('+i+')">출근 ✅</button>':!ho?'<button class="att-btn btn-out2" onclick="checkOut('+i+')">퇴근 👋</button>':'<button class="att-btn btn-done2">'+hrs+'H 완료</button>';
     var badge=(hi&&!ho)?'<span class="wbadge">'+el+'</span>':'';
     var dsp=ho?'<span style="background:#E1F0FF;color:var(--acc);font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;margin-left:6px;">퇴근완료</span>':'';
-    var ti=r.in?('출근 '+r.in+(r.out?' · 퇴근 '+r.out:'')+(hrs>0?' · '+hrs+'H':'')+locNote(r.inLat,r.inLng)):'미출근';
+    var ti=r.in?('출근 '+r.in+(r.out?' · 퇴근 '+r.out:'')+(hrs>0?' · '+hrs+'H':'')):'미출근';
     lh+='<div class="att-item"><div class="av" style="background:'+p.color+';width:44px;height:44px;">'+p.name[0]+'</div><div class="att-info"><div class="att-name">'+p.name+badge+dsp+'</div><div class="att-time">'+ti+'</div></div><div>'+btn+'</div></div>';
     if(hi){hl=true;loh+='<div class="log-item"><div><div style="font-size:14px;font-weight:900;">'+p.name+'</div><div style="font-size:12px;color:var(--sub);font-weight:600;">출근 '+r.in+(r.out?' · 퇴근 '+r.out:' · 근무중')+'</div></div><div style="font-size:16px;font-weight:900;color:var(--acc);">'+(hrs>0?hrs+'H':'⏳')+'</div></div>';}
   });
@@ -1317,11 +1505,10 @@ window.onload=function(){
   var params=new URLSearchParams(window.location.search);
   var tab=params.get('tab');
   if(tab){
-    var tabMap={'partner':0,'schedule':1,'settle':2,'att':3,'daangn':4};
     var tabs=document.querySelectorAll('.tb');
-    if(tabs[tabMap[tab]]){
-      setTimeout(function(){tabs[tabMap[tab]].click();},300);
-    }
+    tabs.forEach(function(b){
+      if((b.getAttribute('onclick')||'').indexOf("'"+tab+"'")>-1){ setTimeout(function(){b.click();},300); }
+    });
   }
 };
 
@@ -1411,6 +1598,1028 @@ function showQRResult(name,msg,icon){
   setTimeout(function(){screen.remove();},3000);
 }
 
+
+
+/* ── 직원 수정 ── */
+var editIdx = -1;
+function openEditP(i){
+  editIdx = i;
+  var p = partners[i];
+  $('edit-title').textContent = p.name + ' 정보 수정';
+  $('e-name').value = p.name||'';
+  $('e-phone').value = p.phone||'';
+  $('e-role').value = p.role||'바리스타';
+  $('e-clean').value = p.clean||'홀 전체';
+  $('e-dress').value = p.dress||'유니폼 착용';
+  $('e-wage').value = p.wage||10030;
+  $('e-memo').value = p.memo||'';
+  $('edit-modal').classList.add('open');
+}
+function closeEdit(){ $('edit-modal').classList.remove('open'); }
+function saveEdit(){
+  var p = partners[editIdx];
+  var name = $('e-name').value.trim();
+  if(!name){ toast('이름을 입력하세요'); return; }
+  p.name = name;
+  p.phone = $('e-phone').value.trim();
+  p.role = $('e-role').value;
+  p.clean = $('e-clean').value;
+  p.dress = $('e-dress').value;
+  var w = parseInt($('e-wage').value)||10030;
+  if(w < 10030 && !confirm('최저시급 이하입니다. 저장할까요?')) return;
+  p.wage = w;
+  p.memo = $('e-memo').value.trim();
+  save(); renderAll(); closeEdit();
+  toast(name + ' 정보 수정됐어요!');
+}
+
+/* ── 레시피 ── */
+var recipes = [];
+var rcFilter = '전체';
+
+function loadRecipes(){
+  var d = localStorage.getItem('pf4_recipes');
+  recipes = d ? JSON.parse(d) : [];
+}
+function saveRecipes(){ localStorage.setItem('pf4_recipes', JSON.stringify(recipes)); }
+
+function openRecipe(){ $('recipe-modal').classList.add('open'); }
+function closeRecipe(){
+  $('recipe-modal').classList.remove('open');
+  $('rc-name').value=''; $('rc-recipe').value=''; $('rc-price').value='';
+}
+function saveRecipe(){
+  var name = $('rc-name').value.trim();
+  if(!name){ toast('메뉴 이름을 입력하세요'); return; }
+  var recipe = $('rc-recipe').value.trim();
+  if(!recipe){ toast('레시피를 입력하세요'); return; }
+  recipes.push({
+    name:name, cat:$('rc-cat').value,
+    recipe:recipe, temp:$('rc-temp').value,
+    price:parseInt($('rc-price').value)||0
+  });
+  saveRecipes(); closeRecipe(); renderRecipes();
+  toast(name + ' 레시피 추가됐어요!');
+}
+
+function filterRecipe(cat, btn){
+  rcFilter = cat;
+  document.querySelectorAll('.rc-cat-btn').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  renderRecipes();
+}
+
+function delRecipe(i){
+  if(!confirm(recipes[i].name + ' 레시피 삭제할까요?')) return;
+  recipes.splice(i,1); saveRecipes(); renderRecipes();
+  toast('삭제됐어요');
+}
+
+function renderRecipes(){
+  var el = $('recipe-list');
+  if(!el) return;
+  var list = rcFilter==='전체' ? recipes : recipes.filter(function(r){return r.cat===rcFilter;});
+  if(!list.length){
+    el.innerHTML='<div class="empty"><div class="ei">☕</div><div class="et">'+
+      (rcFilter==='전체'?'레시피를 추가해보세요':rcFilter+' 레시피가 없어요')+'</div></div>';
+    return;
+  }
+  var html='';
+  list.forEach(function(r,i){
+    var realIdx = recipes.indexOf(r);
+    var tempCls = r.temp==='HOT'?'rc-hot':r.temp==='ICE'?'rc-ice':'';
+    html+='<div class="rc-item">';
+    html+='<div class="rc-top">';
+    html+='<span class="rc-name">'+r.name+'</span>';
+    html+='<div class="rc-tags">';
+    html+='<span class="rc-tag '+tempCls+'">'+r.temp+'</span>';
+    html+='<span class="rc-tag">'+r.cat+'</span>';
+    html+='<button class="chip ch-r" onclick="delRecipe('+realIdx+')" style="padding:5px 9px;font-size:11px;">삭제</button>';
+    html+='</div></div>';
+    html+='<div class="rc-recipe">'+r.recipe+'</div>';
+    if(r.price>0) html+='<div class="rc-price">₩'+r.price.toLocaleString()+'</div>';
+    html+='</div>';
+  });
+  el.innerHTML = html;
+}
+
+
+/* ── 30분 단위 시간 입력 ── */
+var tmDay = 0;
+var tmPartnerIdx = 0;
+
+function makeTimes(){
+  var opts = '';
+  for(var h=6;h<=24;h++){
+    var hh=String(h).padStart(2,'0');
+    opts += '<option value="'+hh+':00">'+hh+':00</option>';
+    if(h<24) opts += '<option value="'+hh+':30">'+hh+':30</option>';
+  }
+  return opts;
+}
+
+function openTimeModal(d){
+  if(!partners.length){ toast('파트너를 먼저 등록하세요'); return; }
+  tmDay = d;
+  tmPartnerIdx = selIdx;
+  var p = partners[selIdx];
+  var m = getM(); var mo = parseInt(m.split('-')[1]);
+  var y = parseInt(m.split('-')[0]);
+  var dows = ['일','월','화','수','목','금','토'];
+  var dow = dows[new Date(y,mo-1,d).getDay()];
+  $('tm-title').textContent = p.name + ' ' + mo + '월 ' + d + '일(' + dow + ')';
+  
+  var inSel = $('tm-in');
+  var outSel = $('tm-out');
+  inSel.innerHTML = makeTimes();
+  outSel.innerHTML = makeTimes();
+  
+  // 기존 값 있으면 복원
+  var rec = p.schedule[d];
+  if(rec && typeof rec === 'object'){
+    inSel.value = rec.in || '09:00';
+    outSel.value = rec.out || '18:00';
+  } else {
+    inSel.value = '09:00';
+    outSel.value = '18:00';
+  }
+  calcTmHours();
+  $('time-modal').classList.add('open');
+}
+
+function closeTimeModal(){ $('time-modal').classList.remove('open'); }
+
+function calcTmHours(){
+  var inT = $('tm-in').value;
+  var outT = $('tm-out').value;
+  var ih = parseInt(inT.split(':')[0]), im = parseInt(inT.split(':')[1]);
+  var oh = parseInt(outT.split(':')[0]), om = parseInt(outT.split(':')[1]);
+  var mins = (oh*60+om) - (ih*60+im);
+  if(mins <= 0){ $('tm-calc').textContent = '⚠️ 퇴근 시간이 출근 시간보다 빠릅니다'; return; }
+  var h = Math.floor(mins/60);
+  var m = mins%60;
+  var pay = Math.round(mins/60 * partners[tmPartnerIdx].wage);
+  $('tm-calc').textContent = '⏱ 근무 '+h+'시간 '+(m>0?m+'분 ':'')+' · 예상 ₩'+pay.toLocaleString();
+}
+
+function saveTimeSlot(){
+  var inT = $('tm-in').value;
+  var outT = $('tm-out').value;
+  var ih = parseInt(inT.split(':')[0]), im = parseInt(inT.split(':')[1]);
+  var oh = parseInt(outT.split(':')[0]), om = parseInt(outT.split(':')[1]);
+  var mins = (oh*60+om) - (ih*60+im);
+  if(mins <= 0){ toast('퇴근 시간을 확인해주세요'); return; }
+  
+  var p = partners[tmPartnerIdx];
+  p.schedule[tmDay] = {type:1, in:inT, out:outT, mins:mins};
+  save(); closeTimeModal(); renderCalendar();
+  toast(p.name+' '+tmDay+'일 '+inT+'~'+outT+' 등록됨');
+}
+
+/* ── 직원 관리 탭 ── */
+function renderStaff(){
+  var el = $('staff-list');
+  if(!el) return;
+  if(!partners.length){
+    el.innerHTML='<div class="empty"><div class="ei">👤</div><div class="et">등록된 직원이 없어요</div></div>';
+    $('st-cnt').textContent='0명';
+    $('st-avg').textContent='₩0';
+    return;
+  }
+  var total = partners.reduce(function(a,p){return a+p.wage;},0);
+  $('st-cnt').textContent = partners.length+'명';
+  $('st-avg').textContent = '₩'+Math.round(total/partners.length).toLocaleString();
+  
+  var html='';
+  partners.forEach(function(p,i){
+    html+='<div style="padding:16px 18px;border-bottom:.5px solid var(--line);">';
+    html+='<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">';
+    html+='<div class="av" style="background:'+p.color+';width:46px;height:46px;">'+p.name[0]+'</div>';
+    html+='<div style="flex:1;">';
+    html+='<div style="font-size:16px;font-weight:900;">'+p.name+'</div>';
+    html+='<div style="font-size:12px;color:var(--sub);font-weight:600;">'+p.role+' · ₩'+p.wage.toLocaleString()+'/H'+(sync.url?(ackMap[meKey(p.name)]?' · <span style="color:#1A7A3C;font-weight:800;">✅ 계약 확인함</span>':' · <span style="color:#B26A00;font-weight:800;">계약 미확인</span>'):'')+'</div>';
+    html+='</div>';
+    html+='<button class="chip ch-b" onclick="openEditP('+i+')">수정 ✏️</button>';
+    html+='</div>';
+    html+='<div class="chips" style="margin-bottom:10px;"><button class="chip" style="background:var(--dark);color:#fff;" onclick="shareStaffApp('+i+')">📲 직원 앱 링크 보내기</button><button class="chip" style="background:var(--bg);" onclick="copyStaffApp('+i+')">🔗 복사</button><button class="chip" style="background:var(--bg);" onclick="showStaffQR('+i+')">QR</button></div>';
+    
+    // 상세 정보 카드
+    html+='<div style="background:var(--bg);border-radius:12px;padding:12px;font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;">';
+    html+='<div><span style="color:var(--sub);font-weight:600;">📞 </span>'+( p.phone||'미등록')+'</div>';
+    html+='<div><span style="color:var(--sub);font-weight:600;">📅 </span>'+(p.startDate||'미등록')+'</div>';
+    html+='<div><span style="color:var(--sub);font-weight:600;">🧹 </span>'+(p.clean||'미지정')+'</div>';
+    html+='<div><span style="color:var(--sub);font-weight:600;">👔 </span>'+(p.dress||'미지정')+'</div>';
+    if(p.memo) html+='<div style="grid-column:span 2;"><span style="color:var(--sub);font-weight:600;">📝 </span>'+p.memo+'</div>';
+    html+='</div>';
+    html+='</div>';
+  });
+  el.innerHTML = html;
+}
+
+function addStaff(){
+  var name = $('s-name').value.trim();
+  if(!name){ toast('이름을 입력하세요'); return; }
+  var wage = parseInt($('s-wage').value)||10030;
+  partners.push({
+    name:name, phone:$('s-phone').value.trim(),
+    kakao:'', kakaoType:'copy',
+    startDate:$('s-start').value,
+    role:$('s-role').value,
+    color:COLORS[partners.length%COLORS.length],
+    schedule:Array(32).fill(0),
+    wage:wage, score:0, evaluated:false,
+    clean:$('s-clean').value,
+    dress:$('s-dress').value,
+    memo:$('s-memo').value.trim()
+  });
+  $('s-name').value=''; $('s-phone').value=''; $('s-wage').value=''; $('s-start').value=''; $('s-memo').value='';
+  save(); renderAll(); toast(name+' 직원 추가됐어요!');
+}
+
+// ── 오늘 화면 (소상공인 홈) ──
+function isThisMonth(){ var n=new Date(); return getM()===n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
+function schedText(v){
+  if(!v) return '';
+  if(typeof v==='object') return v.in+' ~ '+v.out+' ('+getH(v)+'H)';
+  return LABELS[v]+' ('+getH(v)+'H)';
+}
+function schedStartMin(v){
+  if(typeof v==='object'&&v.in){ var a=v.in.split(':'); return parseInt(a[0])*60+parseInt(a[1]); }
+  return null;
+}
+function renderToday(){
+  var el=$('td-list'); if(!el) return;
+  var n=new Date(), d=n.getDate(), wk=['일','월','화','수','목','금','토'][n.getDay()];
+  $('td-date').textContent=n.getFullYear()+'.'+(n.getMonth()+1)+'.'+d+' ('+wk+')';
+  var h=n.getHours();
+  $('td-greet').textContent=(biz.name?biz.name+' · ':'')+(h<12?'좋은 아침이에요 ☀️':h<18?'오늘도 힘내세요 💪':'마무리 잘 하세요 🌙');
+  if(!partners.length){
+    el.innerHTML='<div class="empty"><div class="ei">👥</div><div class="et">아래 "빠른 등록"으로 첫 직원을 추가해 보세요</div></div>';
+    $('td-off').innerHTML=''; $('td-n1').textContent=$('td-n2').textContent=$('td-n3').textContent='0';
+    renderTodo(); return;
+  }
+  if(!isThisMonth()){
+    el.innerHTML='<div class="empty"><div class="et">상단 월 선택이 이번 달이 아니에요.<br>이번 달로 바꾸면 오늘 근무자가 보여요.</div></div>';
+    $('td-off').innerHTML=''; renderTodo(); return;
+  }
+  var tk=getTodayKey(), at=attData[tk]||{}, nowMin=h*60+n.getMinutes();
+  var on=[], off=[];
+  partners.forEach(function(p,i){ var v=p.schedule[d]||0; (getH(v)>0?on:off).push(i); });
+  var html='', done=0, late=0;
+  on.forEach(function(i){
+    var p=partners[i], v=p.schedule[d], a=at[i]||{}, st, badge, btn='';
+    var sm=schedStartMin(v);
+    if(a.out){ st='퇴근 '+a.out; badge='background:#E5E5EA;color:#555;'; done++; }
+    else if(a.in){ st='근무중 · '+a.in+' 출근'; badge='background:rgba(48,209,88,.15);color:#1A7A3C;'; done++;
+      btn='<button class="chip" style="background:var(--dark);color:#fff;" onclick="tdOut('+i+')">퇴근</button>'; }
+    else{
+      var isLate = sm!==null && nowMin>sm+10;
+      if(isLate) late++;
+      st=isLate?'⚠️ 출근 전 · 시작시간 지남':'출근 전'; badge=isLate?'background:rgba(255,69,58,.12);color:#D70015;':'background:rgba(255,159,10,.15);color:#B26A00;';
+      btn='<button class="chip ch-b" style="background:var(--acc);color:#fff;" onclick="tdIn('+i+')">출근</button>';
+    }
+    html+='<div class="pi"><div class="av" style="background:'+p.color+'">'+p.name[0]+'</div><div class="pi-info"><div class="pi-top"><span class="pi-name">'+p.name+'</span><span class="pi-role">'+p.role+'</span></div>';
+    html+='<div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:4px;">'+schedText(v)+'</div>';
+    html+='<span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;'+badge+'">'+st+'</span></div>';
+    html+='<div style="display:flex;flex-direction:column;gap:6px;">'+btn+(p.phone?'<a class="chip" style="background:var(--bg);color:var(--dark);text-decoration:none;text-align:center;" href="tel:'+p.phone.replace(/[^0-9+]/g,'')+'">📞</a>':'')+'</div></div>';
+  });
+  if(!on.length) html='<div class="empty"><div class="ei">🌿</div><div class="et">오늘은 배정된 근무자가 없어요</div></div>';
+  el.innerHTML=html;
+  $('td-n1').textContent=on.length; $('td-n2').textContent=done; $('td-n3').textContent=on.length-done;
+  var oh='';
+  off.forEach(function(i){
+    var p=partners[i];
+    oh+='<div class="pi"><div class="av" style="background:'+p.color+';width:36px;height:36px;font-size:14px;">'+p.name[0]+'</div><div class="pi-info"><span class="pi-name" style="font-size:14px;">'+p.name+'</span></div>';
+    oh+='<div class="chips"><button class="chip" style="background:var(--bg);" onclick="tdAssign('+i+',1)">AM</button><button class="chip" style="background:var(--bg);" onclick="tdAssign('+i+',2)">PM</button><button class="chip" style="background:var(--bg);" onclick="tdAssign('+i+',3)">FL</button></div></div>';
+  });
+  $('td-off').innerHTML=oh||'<div class="empty"><div class="et">모든 직원이 오늘 근무예요</div></div>';
+  renderTodo();
+}
+function tdIn(i){ checkIn(i); renderToday(); }
+function tdOut(i){ checkOut(i); renderToday(); }
+function tdAssign(i,t){ var p=partners[i], d=new Date().getDate(); p.schedule[d]=t; save(); renderAll(); toast(p.name+' 오늘 '+LABELS[t]+' 배정'); }
+function renderTodo(){
+  var el=$('td-todo'); if(!el) return;
+  var items=[];
+  partners.forEach(function(p,i){
+    if(p.wage<MIN_WAGE) items.push(['🔴',p.name+' 시급이 최저시급('+fmt(MIN_WAGE)+'원)보다 낮아요','openEditP('+i+')']);
+    if(!p.phone) items.push(['📞',p.name+' 연락처가 없어요','openEditP('+i+')']);
+    if(!p.startDate) items.push(['📅',p.name+' 입사일이 없어요 (계약서에 필요)','openEditP('+i+')']);
+    if(!p.schedule.some(function(v){return getH(v)>0;})) items.push(['🗓️',p.name+' 이번 달 스케줄이 비었어요',"goTab('schedule')"]);
+    if(!p.evaluated) items.push(['📝',p.name+' 면접·평가를 아직 안 했어요',"goTab('partner')"]);
+  });
+  if(!biz.name) items.push(['🏪','업체명을 등록하면 계약서·명세서에 들어가요',"goTab('partner')"]);
+  if(!items.length){ el.innerHTML='<div class="empty"><div class="ei">✅</div><div class="et">챙길 게 없어요. 완벽해요!</div></div>'; return; }
+  el.innerHTML=items.slice(0,8).map(function(it){
+    return '<div class="pi" style="cursor:pointer;" onclick="'+it[2]+'"><div style="font-size:20px;">'+it[0]+'</div><div class="pi-info" style="font-size:13px;font-weight:700;">'+it[1]+'</div><div style="color:var(--sub);">›</div></div>';
+  }).join('')+(items.length>8?'<div style="padding:10px;text-align:center;font-size:12px;color:var(--sub);">외 '+(items.length-8)+'건</div>':'');
+}
+function quickAdd(){
+  var name=$('q-name').value.trim();
+  if(!name){ toast('이름을 입력하세요'); return; }
+  var w=parseInt($('q-wage').value)||MIN_WAGE;
+  if(w<MIN_WAGE){ toast('최저시급('+fmt(MIN_WAGE)+'원) 이상으로 입력하세요'); return; }
+  partners.push({name:name,phone:$('q-phone').value.trim(),kakao:'',kakaoType:'copy',startDate:getTodayKey(),role:'바리스타',
+    color:COLORS[partners.length%COLORS.length],schedule:Array(32).fill(0),wage:w,score:0,evaluated:false,clean:'홀 전체',dress:'유니폼 착용',memo:''});
+  $('q-name').value='';$('q-phone').value='';$('q-wage').value='';
+  save(); renderAll(); toast(name+' 등록! 입사일은 오늘로 넣었어요');
+}
+
+// ── 직원 전용 출퇴근 앱 ──
+function staffLink(i){
+  var p=partners[i];
+  var base=location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/,'')+'partflow-staff.html';
+  return base+'?n='+encodeURIComponent(p.name)+'&o='+encodeURIComponent(biz.phone||'')+'&b='+encodeURIComponent(biz.name||'')+(sync.url?'&s='+encodeURIComponent(sync.url)+'&c='+sync.code+'&t='+tokOf(p.name):'');
+}
+function staffMsg(i){
+  var p=partners[i];
+  return '['+(biz.name||'PARTFLOW')+'] '+p.name+'님 출퇴근 앱이에요.\n링크를 크롬(안드로이드)/사파리(아이폰)로 열고 "홈 화면에 추가"를 눌러주세요.\n출근·퇴근 때 버튼만 누르면 돼요.\n'+staffLink(i);
+}
+function copyStaffApp(i){
+  var t=staffMsg(i);
+  try{ navigator.clipboard.writeText(t).then(function(){toast('📋 복사됐어요. 카톡에 붙여넣기 하세요');}); }
+  catch(e){ prompt('복사해서 보내세요',t); }
+}
+function shareStaffApp(i){
+  var t=staffMsg(i);
+  if(navigator.share){ navigator.share({text:t}).catch(function(){}); }
+  else copyStaffApp(i);
+}
+function showStaffQR(i){
+  var p=partners[i], url=staffLink(i);
+  var old=$('sq-screen'); if(old) old.remove();
+  var d=document.createElement('div'); d.id='sq-screen';
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  d.onclick=function(){d.remove();};
+  d.innerHTML='<div style="background:#fff;border-radius:22px;padding:24px;text-align:center;max-width:320px;"><div style="font-size:18px;font-weight:900;margin-bottom:4px;">'+p.name+' 님 출퇴근 앱</div><div style="font-size:12px;color:#8E8E93;margin-bottom:14px;">직원 폰 카메라로 스캔 → 열기 → 홈 화면에 추가</div><div id="sq-code" style="display:inline-block;"></div><div style="font-size:12px;color:#8E8E93;margin-top:14px;">화면을 누르면 닫혀요</div></div>';
+  document.body.appendChild(d);
+  try{ new QRCode($('sq-code'),{text:url,width:200,height:200,correctLevel:QRCode.CorrectLevel.M}); }
+  catch(e){ $('sq-code').innerHTML='<div style="font-size:11px;word-break:break-all;">'+url+'</div>'; }
+}
+function importReports(){
+  var t=($('rep-in').value||'').split('\n'), ok=0, bad=0;
+  t.forEach(function(l){
+    l=l.trim(); if(l.indexOf('PF|')!==0) return;
+    var a=l.split('|'); // PF|날짜|이름|출근|퇴근
+    var idx=-1; partners.forEach(function(p,i){ if(p.name===a[2]) idx=i; });
+    if(idx<0||!/^\d{4}-\d{2}-\d{2}$/.test(a[1])||!/^\d{2}:\d{2}$/.test(a[3]||'')){ bad++; return; }
+    attData[a[1]]=attData[a[1]]||{}; attData[a[1]][idx]=attData[a[1]][idx]||{};
+    attData[a[1]][idx].in=a[3]; if(/^\d{2}:\d{2}$/.test(a[4]||'')) attData[a[1]][idx].out=a[4];
+    ok++;
+  });
+  if(ok){ saveAtt(); renderAtt(); renderToday(); }
+  $('rep-in').value='';
+  toast(ok?('✅ '+ok+'건 반영'+(bad?' · 인식 못한 '+bad+'건 (이름 확인)':'')):'인식된 보고가 없어요. 이름이 등록된 직원과 같은지 확인하세요');
+}
+
+// ── 탭 이동 헬퍼 ──
+function goTab(id){
+  var tabs=document.querySelectorAll('.tb');
+  for(var i=0;i<tabs.length;i++){ if((tabs[i].getAttribute('onclick')||'').indexOf("'"+id+"'")>-1){ showPg(id,tabs[i]); window.scrollTo(0,0); return; } }
+}
+
+// ── 직원 연결 (Firebase Realtime DB REST) ──
+var sync={url:'',code:''}, syncState='off', syncAt='', syncTimer=null;
+function loadSync(){
+  try{ var v=JSON.parse(localStorage.getItem('pf4_sync')||'null'); if(v&&v.url) sync=v; }catch(e){}
+}
+/* ═══ 📣 지시 전달 ═══ */
+var TK_KEY='pf4_tasks', AI_KEY='pf4_ai', tkDraft=[], tkDone={}, tkBusy=false;
+function tkE(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function tkLoad(){try{return JSON.parse(localStorage.getItem(TK_KEY)||'{}');}catch(e){return {};}}
+function tkSaveAll(o){try{localStorage.setItem(TK_KEY,JSON.stringify(o));}catch(e){}}
+function aiCfg(){try{return JSON.parse(localStorage.getItem(AI_KEY)||'{}');}catch(e){return {};}}
+function aiSave(){var k=$('ai-key').value.trim(), m=$('ai-model').value.trim()||'claude-sonnet-5-5';
+  try{localStorage.setItem(AI_KEY,JSON.stringify({key:k,model:m}));}catch(e){} toast(k?'🔑 AI 설정 저장':'AI 키 삭제됨'); renderTask(); }
+function tkTodayShifts(){
+  var d=new Date().getDate(), out=[];
+  if(!isThisMonth()) return out;
+  partners.forEach(function(p){ var v=p.schedule&&p.schedule[d]; if(getH(v)>0){
+    var s=schedStartMin(v), e=null;
+    if(typeof v==='object'&&v.out){var a=v.out.split(':');e=parseInt(a[0])*60+parseInt(a[1]);}
+    if(s===null){ if(v===1){s=480;e=840;} else if(v===2){s=840;e=1260;} else {s=480;e=1260;} }
+    if(e===null) e=s+getH(v)*60;
+    out.push({name:p.name,role:p.role||'',s:s,e:e,label:schedText(v),clean:p.clean||'',dress:p.dress||''});
+  }});
+  return out;
+}
+function tkHM(m){m=((m%1440)+1440)%1440; return pad2(Math.floor(m/60))+':'+pad2(m%60);}
+function tkTemplate(notes){
+  var sh=tkTodayShifts(), L=[], id=0;
+  function add(t,to,at,pri){L.push({id:'t'+(++id),t:t,to:to,at:at||'',pri:pri?1:0,on:1});}
+  if(sh.length){
+    var op=sh.slice().sort(function(a,b){return a.s-b.s;})[0], cl=sh.slice().sort(function(a,b){return b.e-a.e;})[0];
+    add('오픈 준비: 매장 조명·냉난방 켜기, 머신 예열, 시재 확인, 진열대 점검',op.name,tkHM(op.s));
+    add('마감: 마감 청소, 쓰레기 배출, 설비 전원·가스 확인, 문단속',cl.name,tkHM(cl.e-30));
+    sh.forEach(function(x){
+      add('복장 확인: '+(x.dress||'유니폼 착용')+' · 근무 시작 전 손 씻기',x.name,tkHM(x.s-5));
+      if(x.clean) add('담당 구역 청소: '+x.clean,x.name,tkHM(x.e-20));
+    });
+  }
+  add('재고(우유·원두·컵·시럽) 부족한 것 있으면 사장님께 알려주기','all','');
+  String(notes||'').split(/\n+/).map(function(s){return s.trim();}).filter(Boolean).forEach(function(s){add(s,'all','',1);});
+  rtToday().forEach(function(r){L.push(r);});
+  return L;
+}
+function tkAI(notes){
+  var c=aiCfg(); if(!c.key) return Promise.reject(new Error('nokey'));
+  var sh=tkTodayShifts(), n=new Date();
+  var sys='너는 한국 소규모 카페/매장 사장님의 매니저 비서다. 오늘 근무자와 사장님 메모를 바탕으로 알바생에게 전달할 오늘의 업무 지시를 만든다. 짧고 구체적인 존댓말 한 문장씩, 6~12개. 사장님 메모의 내용은 반드시 반영하고 지어내지 않는다. 오직 JSON 배열만 출력한다. 각 원소: {"t":"지시내용","to":"all 또는 근무자 이름","at":"HH:MM 또는 빈문자열","pri":0 또는 1(중요)}.';
+  var usr='매장: '+(biz.name||'매장')+'\n날짜: '+tkDate()+'\n오늘 근무자:\n'+(sh.map(function(x){return '- '+x.name+' ('+x.role+') '+tkHM(x.s)+'~'+tkHM(x.e)+', 담당구역: '+(x.clean||'없음')+', 복장: '+(x.dress||'없음');}).join('\n')||'- (배정 없음)')+'\n\n사장님 메모:\n'+(notes||'(없음)');
+  return fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+    headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:c.model||'claude-sonnet-5-5',max_tokens:1500,system:sys,messages:[{role:'user',content:usr}]})
+  }).then(function(r){ if(!r.ok) throw new Error('http'+r.status); return r.json(); }).then(function(j){
+    var txt=(j.content&&j.content[0]&&j.content[0].text)||''; var m=txt.match(/\[[\s\S]*\]/); if(!m) throw new Error('parse');
+    var arr=JSON.parse(m[0]); if(!Array.isArray(arr)||!arr.length) throw new Error('parse');
+    var names=sh.map(function(x){return x.name;});
+    return arr.slice(0,20).map(function(o,i){ var to=(o.to==='all'||names.indexOf(o.to)>=0)?o.to:'all';
+      return {id:'t'+(i+1),t:String(o.t||'').slice(0,200),to:to,at:/^\d{1,2}:\d{2}$/.test(o.at||'')?o.at:'',pri:o.pri?1:0,on:1}; }).filter(function(o){return o.t;}).concat(rtToday());
+  });
+}
+function tkDate(){var n=new Date();return n.getFullYear()+'-'+pad2(n.getMonth()+1)+'-'+pad2(n.getDate());}
+function tkGen(useAI){
+  if(tkBusy) return; var notes=$('tk-notes').value;
+  if(!useAI){ tkDraft=tkTemplate(notes); renderTask(); toast('⚡ 기본 지시 생성'); return; }
+  if(!aiCfg().key){ toast('먼저 AI 키를 저장하세요'); var d=$('ai-box'); if(d) d.open=true; return; }
+  tkBusy=true; var b=$('tk-ai-btn'); if(b){b.textContent='🤖 생성 중…'; b.disabled=true;}
+  tkAI(notes).then(function(l){ tkDraft=l; toast('🤖 AI가 '+l.length+'개 만들었어요'); })
+   .catch(function(e){ tkDraft=tkTemplate(notes); toast('AI 실패('+(e.message||'오류')+') → 기본 생성으로 대체'); })
+   .then(function(){ tkBusy=false; renderTask(); });
+}
+function tkSet(i,k,v){ if(tkDraft[i]) tkDraft[i][k]=v; }
+function tkDel(i){ tkDraft.splice(i,1); renderTask(); }
+function tkAdd(){ tkDraft.push({id:'t'+(Date.now()%100000),t:'',to:'all',at:'',pri:0,on:1}); renderTask(); }
+function tkStar(i){ tkDraft[i].pri=tkDraft[i].pri?0:1; renderTask(); }
+function tkSend(){
+  var L=tkDraft.filter(function(o){return o.on&&o.t.trim();}).map(function(o){return {id:o.id,t:o.t.trim(),to:o.to,at:o.at,pri:o.pri};});
+  rtToday().forEach(function(r){ if(!L.some(function(x){return x.id===r.id;})) L.push({id:r.id,t:r.t,to:r.to,at:r.at,pri:r.pri}); });
+  ((tkLoad()[tkDate()]||{}).list||[]).forEach(function(o){ if(/^v/.test(o.id)&&!L.some(function(x){return x.id===o.id;})) L.push(o); });
+  if(!L.length){ toast('보낼 지시가 없어요'); return; }
+  var all=tkLoad(), dk=tkDate(); all[dk]={list:L,ts:Date.now()}; tkSaveAll(all);
+  if(sync.url){
+    trPut(dk,L)
+     .then(function(r){ if(!r.ok) throw 0; toast('📣 직원 앱으로 전송했어요'); var tg=L.some(function(o){return o.to==='all';})?'all':{names:L.map(function(o){return o.to;})}; pushStaff(tg); }).catch(function(){ toast('⚠️ 전송 실패 — 연결을 확인하세요 (카톡 복사로 보낼 수 있어요)'); });
+  } else toast('저장됨 · 직원 연결이 없어 카톡 복사로 보내세요');
+  tkDraft=[]; renderTask(); pullDone();
+}
+function tkCopy(){
+  var L=(tkDraft.length?tkDraft.filter(function(o){return o.on&&o.t.trim();}):((tkLoad()[tkDate()]||{}).list||[]));
+  if(!L.length){ toast('복사할 지시가 없어요'); return; }
+  var n=new Date(), txt='📣 '+(biz.name||'매장')+' 오늘의 지시 ('+(n.getMonth()+1)+'/'+n.getDate()+')\n';
+  var who={}; L.forEach(function(o){(who[Array.isArray(o.to)?'근무자':o.to]=who[Array.isArray(o.to)?'근무자':o.to]||[]).push(o);});
+  Object.keys(who).sort(function(a,b){return a==='all'?-1:b==='all'?1:0;}).forEach(function(k){
+    txt+='\n['+(k==='all'?'전체':k)+']\n'; who[k].forEach(function(o,i){ txt+=(i+1)+'. '+(o.pri?'⭐ ':'')+(o.at?'('+o.at+') ':'')+o.t+'\n'; }); });
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){toast('📋 복사됨 — 카톡에 붙여넣기');},function(){prompt('복사하세요',txt);}); else prompt('복사하세요',txt);
+}
+function pullDone(){
+  if(!sync.url) return;
+  var dk=tkDate();
+  fetch(dbPath('done/'+dk)).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    tkDone=d||{}; var p=$('pg-task'); if(p&&p.classList.contains('on')) renderTaskSent();
+  }).catch(function(){});
+}
+function renderTaskSent(){
+  var el=$('tk-sent'); if(!el) return;
+  var cur=(tkLoad()[tkDate()]||{}).list||[];
+  if(!cur.length){ el.innerHTML='<div class="empty"><div class="et">오늘 보낸 지시가 아직 없어요</div></div>'; return; }
+  var sh=tkTodayShifts().map(function(x){return x.name;});
+  var h='';
+  cur.forEach(function(o){
+    var d=tkDone[o.id]||{}, tgt=o.to==='all'?sh:(Array.isArray(o.to)?o.to:[o.to]), ok=0, rows='';
+    tgt.forEach(function(nm){ var t=d[safeKey(nm)]; if(t) ok++; rows+='<span style="display:inline-block;margin:3px 5px 0 0;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800;'+(t?'background:rgba(48,209,88,.15);color:#1A7A3C;':'background:var(--bg);color:var(--sub);')+'">'+(t?'✔ ':'')+tkE(nm)+(t?' '+tkE(t):'')+'</span>'; });
+    h+='<div style="padding:11px 0;border-bottom:.5px solid var(--line);"><div style="font-size:14px;font-weight:700;line-height:1.5;">'+(o.pri?'⭐ ':'')+(o.at?'<span style="color:var(--sub);">'+tkE(o.at)+'</span> ':'')+tkE(o.t)+'</div>'
+      +'<div>'+rows+'</div>'+(tgt.length?'<div style="font-size:11px;color:var(--sub);font-weight:700;margin-top:3px;">'+ok+'/'+tgt.length+' 완료</div>':'')+'</div>';
+  });
+  el.innerHTML=h;
+}
+function renderTask(){
+  var el=$('tk-body'); if(!el) return;
+  var c=aiCfg(), sh=tkTodayShifts(), names=sh.map(function(x){return x.name;});
+  var h='<div class="card"><div style="font-size:17px;font-weight:900;margin-bottom:4px;">📣 오늘의 지시</div>'
+   +'<div style="font-size:12px;color:var(--sub);font-weight:600;line-height:1.6;margin-bottom:10px;">오늘 근무자 '+(sh.length?sh.map(function(x){return tkE(x.name);}).join(', '):'없음')+' 기준으로 만들어요. 메모만 적으면 지시문으로 바꿔줘요.</div>'
+   +'<textarea class="fin" id="tk-notes" rows="3" placeholder="오늘 특이사항 (줄바꿈으로 여러 개)&#10;예) 오후 2시 단체예약 12명&#10;예) 우유 납품 오전 중, 검수 부탁">'+tkE(($('tk-notes')||{}).value||'')+'</textarea>'
+   +'<div class="btn-row" style="margin-top:10px;"><button class="btn btn-d" onclick="tkGen(false)">⚡ 기본 생성</button><button class="btn btn-a" id="tk-ai-btn" onclick="tkGen(true)">🤖 AI로 생성</button></div>'
+   +'<div class="btn-row" style="margin-top:8px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="tkToneRun(\'soft\')">✨ 부드럽게 다듬기</button><button class="btn btn-out btn-sm" style="flex:1;" onclick="tkToneRun(\'firm\')">✨ 정중하고 단호하게</button></div>'
+   +'<details id="ai-box" style="margin-top:12px;"'+(c.key?'':' open')+'><summary style="font-size:12px;font-weight:800;color:var(--sub);cursor:pointer;">🔑 AI 설정 '+(c.key?'(저장됨)':'(키 필요)')+'</summary>'
+   +'<div style="font-size:11px;color:var(--sub);line-height:1.6;margin:8px 0;font-weight:600;">Anthropic API 키는 <b>이 폰/PC에만</b> 저장되고, AI 호출 외에는 어디에도 전송되지 않아요. 키가 없어도 "기본 생성"은 쓸 수 있어요. 키 발급: console.anthropic.com</div>'
+   +'<input class="fin" id="ai-key" type="password" placeholder="sk-ant-…" value="'+tkE(c.key||'')+'" autocomplete="off"><input class="fin" id="ai-model" placeholder="모델 (기본 claude-sonnet-5-5)" value="'+tkE(c.model||'claude-sonnet-5-5')+'">'
+   +'<button class="btn btn-out btn-sm" onclick="aiSave()">저장</button></details></div>';
+  if(tkDraft.length){
+    h+='<div class="card"><div style="font-size:15px;font-weight:900;margin-bottom:8px;">초안 · 고치고 보내세요</div>';
+    tkDraft.forEach(function(o,i){
+      var opts='<option value="all"'+(o.to==='all'?' selected':'')+'>전체</option>'+partners.map(function(p){return '<option value="'+tkE(p.name)+'"'+(o.to===p.name?' selected':'')+'>'+tkE(p.name)+'</option>';}).join('');
+      h+='<div style="padding:10px 0;border-bottom:.5px solid var(--line);">'
+       +'<div style="display:flex;gap:8px;align-items:flex-start;"><input type="checkbox" '+(o.on?'checked':'')+' onchange="tkSet('+i+',\'on\',this.checked?1:0)" style="margin-top:6px;width:18px;height:18px;">'
+       +'<textarea class="fin" rows="2" style="font-size:14px;" oninput="tkSet('+i+',\'t\',this.value)">'+tkE(o.t)+'</textarea></div>'
+       +'<div style="display:flex;gap:6px;margin-top:6px;align-items:center;padding-left:26px;"><select class="fin" style="width:auto;font-size:13px;padding:6px 0;" onchange="tkSet('+i+',\'to\',this.value)">'+opts+'</select>'
+       +'<input type="time" class="fin" style="width:92px;font-size:13px;padding:6px 0;" value="'+tkE(o.at)+'" onchange="tkSet('+i+',\'at\',this.value)">'
+       +'<button class="chip" style="background:var(--bg);" onclick="tkStar('+i+')">'+(o.pri?'⭐':'☆')+'</button><button class="chip" style="background:var(--bg);" onclick="tkDel('+i+')">🗑</button></div></div>';
+    });
+    h+='<div class="btn-row" style="margin-top:12px;"><button class="btn btn-out btn-sm" onclick="tkAdd()">＋ 추가</button><button class="btn btn-out btn-sm" onclick="tkCopy()">📋 카톡 복사</button><button class="btn btn-g" style="flex:1;" onclick="tkSend()">📣 직원에게 보내기</button></div></div>';
+  }
+  h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;">오늘 보낸 지시 · 완료 현황</div><button class="chip" style="background:var(--bg);" onclick="tkCopy()">📋</button></div><div id="tk-sent"></div>'
+   +(sync.url?'':'<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:8px;">직원관리 탭에서 직원 연결을 하면 직원 앱으로 자동 전달되고 완료 체크도 받아요.</div>')+'</div>';
+  h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;">📊 주간 리포트</div><button class="chip" style="background:var(--bg);" onclick="renderWeekly()">불러오기</button></div><div id="tk-week" style="margin-top:8px;font-size:12px;color:var(--sub);font-weight:600;">지난 7일 지시 완료율 · 직원별 성실도를 보여줘요</div></div>';
+  h+=renderRoutines();
+  el.innerHTML=h; renderTaskSent(); pullDone();
+}
+
+
+/* ═══ 👋 직원 초대·가입 승인 ═══ */
+var joinList={};
+function inviteLink(){
+  var base=location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/,'')+'partflow-staff.html';
+  return base+'?j=1&o='+encodeURIComponent(biz.phone||'')+'&b='+encodeURIComponent(biz.name||'')+'&s='+encodeURIComponent(sync.url)+'&c='+sync.code;
+}
+function inviteMsg(){ return '['+(biz.name||'PARTFLOW')+'] 직원 앱 가입 링크예요.\n1) 링크를 크롬(안드로이드)/사파리(아이폰)로 열어요\n2) 이름·연락처·계좌를 직접 입력하고 가입해요 (처음 한 번만)\n3) "홈 화면에 추가"를 누르면 끝! 사장님이 승인하면 스케줄·급여·계약서를 볼 수 있어요.\n'+inviteLink(); }
+function inviteCopy(){ var t=inviteMsg(); if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){toast('📋 초대 링크 복사됨 — 카톡에 붙여넣기');},function(){prompt('복사하세요',t);}); else prompt('복사하세요',t); }
+function inviteShare(){ var t=inviteMsg(); if(navigator.share) navigator.share({text:t}).catch(function(){}); else inviteCopy(); }
+function pullJoin(){
+  if(!sync.url) return;
+  fetch(dbPath('join')).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){ joinList=d||{}; renderJoin(); }).catch(function(){});
+}
+function renderJoin(){
+  var el=$('td-join'); if(!el) return;
+  if(!sync.url){ el.innerHTML=''; return; }
+  var h='<div class="card" style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-size:15px;font-weight:900;">👋 직원 초대</div><div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;">링크 하나로 끝 · 직원이 정보를 직접 입력해요</div></div>'
+   +'<div style="display:flex;gap:6px;"><button class="chip" style="background:var(--bg);" onclick="inviteCopy()">📋 복사</button><button class="chip" style="background:var(--acc);color:#fff;" onclick="inviteShare()">보내기</button></div></div>'
+   +((pushOK()&&!localStorage.getItem('pf4_push'))?'<button class="btn btn-out btn-sm" style="width:100%;margin-top:10px;" onclick="pushOwnerOn()">🔔 새 신청·알림 폰으로 받기 (켜기)</button>':'');
+  var ks=Object.keys(joinList).filter(function(k){return joinList[k]&&joinList[k].name;});
+  ks.forEach(function(k){
+    var j=joinList[k];
+    h+='<div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,159,10,.1);"><div style="font-size:13px;font-weight:900;color:#B26A00;">🆕 가입 신청 · 승인 대기</div>'
+     +'<div style="font-size:15px;font-weight:800;margin:4px 0;">'+tkE(j.name)+' <span style="font-weight:600;color:var(--sub);font-size:12px;">'+tkE(j.phone||'')+'</span></div>'
+     +(j.hope?'<div style="font-size:12px;color:var(--sub);font-weight:600;">희망: '+tkE(j.hope)+'</div>':'')
+     +'<div style="display:flex;gap:8px;margin-top:8px;"><input class="fin" id="jw-'+k+'" type="number" inputmode="numeric" placeholder="시급 (최저 '+fmt(MIN_WAGE)+')" value="'+MIN_WAGE+'" style="margin:0;font-size:14px;"><input class="fin" id="jr-'+k+'" value="바리스타" style="margin:0;font-size:14px;"></div>'
+     +'<div class="btn-row" style="margin-top:10px;"><button class="btn btn-out btn-sm" onclick="rejectJoin(\''+k+'\')">거절</button><button class="btn btn-g" style="flex:1;padding:12px;" onclick="approveJoin(\''+k+'\')">✅ 승인하고 계약서 보내기</button></div></div>';
+  });
+  el.innerHTML=h+'</div>';
+}
+function approveJoin(k){
+  var j=joinList[k]; if(!j) return;
+  var w=parseInt($('jw-'+k).value)||0; if(w<MIN_WAGE){ toast('최저시급('+fmt(MIN_WAGE)+'원) 이상 입력하세요'); return; }
+  if(partners.some(function(q){return q.name===j.name;})){ toast('같은 이름의 직원이 이미 있어요 — 거절 후 이름을 구분해 다시 가입시키세요'); return; }
+  var m={}; try{m=JSON.parse(localStorage.getItem('pf4_tok')||'{}');}catch(e){} m[j.name]=k; try{localStorage.setItem('pf4_tok',JSON.stringify(m));}catch(e){}
+  partners.push({name:j.name,phone:j.phone||'',kakao:'',kakaoType:'copy',startDate:getTodayKey(),role:($('jr-'+k).value||'바리스타').trim(),
+    color:COLORS[partners.length%COLORS.length],schedule:Array(32).fill(0),wage:w,score:0,evaluated:false,clean:'홀 전체',dress:'유니폼 착용',
+    memo:'희망근무: '+(j.hope||'-'),bank:j.bank||'',emg:j.emg||''});
+  save(); renderAll(); pushMe();
+  fetch(dbPath('join/'+k),{method:'DELETE'}).catch(function(){});
+  pushStaff({toks:[k]}); delete joinList[k]; renderJoin(); toast('✅ '+j.name+' 승인 · 직원 앱에 계약서가 갔어요');
+}
+function rejectJoin(k){
+  if(!confirm('이 가입 신청을 거절할까요?')) return;
+  fetch(dbPath('join/'+k),{method:'DELETE'}).catch(function(){}); delete joinList[k]; renderJoin();
+}
+
+
+/* ═══ ✨ 말투 변환 · 🔁 반복 지시 ═══ */
+var RT_KEY='pf4_routines', tkTone_mode='soft', rtDays=[1,2,3,4,5];
+function rtLoad(){try{return JSON.parse(localStorage.getItem(RT_KEY)||'[]');}catch(e){return [];}}
+function rtSaveAll(a){try{localStorage.setItem(RT_KEY,JSON.stringify(a));}catch(e){}}
+function rtToday(){var w=new Date().getDay();return rtLoad().filter(function(r){return r.on&&r.days.indexOf(w)>=0;}).map(function(r){return {id:r.id,t:r.t,to:r.to,at:r.at,pri:r.pri||0,on:1};});}
+function rtAdd(){
+  var t=($('rt-t').value||'').trim(); if(!t){toast('반복할 지시를 입력하세요');return;}
+  if(!rtDays.length){toast('요일을 선택하세요');return;}
+  var a=rtLoad(); a.push({id:'r'+Date.now().toString(36),t:t,to:$('rt-to').value,at:$('rt-at').value||'',days:rtDays.slice(),on:1,pri:0});
+  rtSaveAll(a); $('rt-t').value=''; renderTask(); toast('🔁 반복 지시 저장 · 해당 요일마다 자동 포함돼요');
+}
+function rtTog(id){var a=rtLoad();a.forEach(function(r){if(r.id===id)r.on=r.on?0:1;});rtSaveAll(a);renderTask();}
+function rtDel(id){rtSaveAll(rtLoad().filter(function(r){return r.id!==id;}));renderTask();}
+function rtDay(d){var i=rtDays.indexOf(d); if(i>=0)rtDays.splice(i,1); else rtDays.push(d); renderTask();}
+function rtPreset(){
+  var a=rtLoad(), all=[1,2,3,4,5,6,0], P=[
+   ['오픈: 조명·냉난방·머신 예열, 시재 확인','all','','1'],['마감: 청소·쓰레기 배출·설비 전원 확인·문단속','all','','1'],['유통기한 임박 재료 확인하고 사장님께 보고','all','','0']];
+  P.forEach(function(x,i){a.push({id:'r'+Date.now().toString(36)+i,t:x[0],to:'all',at:'',days:all.slice(),on:1,pri:+x[3]});});
+  rtSaveAll(a); renderTask(); toast('기본 루틴 3개 추가');
+}
+function routineAuto(){
+  if(!sync.url) return; var dk=tkDate(), all=tkLoad();
+  if(all[dk]) return; var L=rtToday(); if(!L.length) return;
+  all[dk]={list:L,ts:Date.now()}; tkSaveAll(all);
+  trPut(dk,L).catch(function(){});
+}
+function tkToneRun(mode){
+  var c=aiCfg(); if(!c.key){ toast('AI 키가 필요해요 (🔑 AI 설정)'); var d=$('ai-box'); if(d) d.open=true; return; }
+  var src;
+  if(tkDraft.length) src=tkDraft.map(function(o){return o.t;});
+  else { src=String(($('tk-notes')||{}).value||'').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean); }
+  if(!src.length){ toast('다듬을 문장이 없어요 (메모를 쓰거나 초안을 만드세요)'); return; }
+  if(tkBusy) return; tkBusy=true; toast('✨ 말투 다듬는 중…');
+  var sys='너는 소규모 매장 사장님의 말을 직원에게 전달하기 좋게 다듬는 비서다. 입력된 각 문장을 의미는 그대로 두고, 감정·비난·반말·짜증은 모두 제거해 '+(mode==='firm'?'정중하지만 분명하고 단호한':'부드럽고 정중한')+' 존댓말 한 문장 지시로 바꾼다. 가능하면 무엇을·언제까지 하는지 구체적으로 쓰되 없는 사실은 지어내지 않는다. 입력과 같은 개수·같은 순서의 JSON 문자열 배열만 출력한다.';
+  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:c.model||'claude-sonnet-5-5',max_tokens:1500,system:sys,messages:[{role:'user',content:JSON.stringify(src)}]})})
+  .then(function(r){if(!r.ok)throw new Error('http'+r.status);return r.json();}).then(function(j){
+    var txt=(j.content&&j.content[0]&&j.content[0].text)||'', m=txt.match(/\[[\s\S]*\]/); if(!m) throw new Error('parse');
+    var arr=JSON.parse(m[0]); if(!Array.isArray(arr)||arr.length!==src.length) throw new Error('parse');
+    if(tkDraft.length){ tkDraft.forEach(function(o,i){ if(typeof arr[i]==='string'&&arr[i].trim()) o.t=arr[i].trim().slice(0,200); }); }
+    else { tkDraft=arr.map(function(t,i){return {id:'t'+(i+1),t:String(t).slice(0,200),to:'all',at:'',pri:0,on:1};}); }
+    toast('✨ 말투를 다듬었어요 — 확인 후 보내세요');
+  }).catch(function(e){ toast('말투 변환 실패('+(e.message||'오류')+') — 원문 유지'); })
+  .then(function(){ tkBusy=false; renderTask(); });
+}
+function renderRoutines(){
+  var a=rtLoad(), D=['일','월','화','수','목','금','토'], ord=[1,2,3,4,5,6,0];
+  var h='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;">🔁 반복 지시 (자동)</div>'+(a.length?'':'<button class="chip" style="background:var(--bg);" onclick="rtPreset()">기본 3개 넣기</button>')+'</div>'
+   +'<div style="font-size:11px;color:var(--sub);font-weight:600;margin:4px 0 8px;line-height:1.6;">한 번만 등록하면 해당 요일 아침 사장님 앱이 열릴 때 자동으로 직원에게 나가요. 매일 말할 필요 없어요.</div>';
+  a.forEach(function(r){
+    h+='<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:.5px solid var(--line);'+(r.on?'':'opacity:.45;')+'"><div style="flex:1;font-size:13px;font-weight:700;line-height:1.4;">'+tkE(r.t)
+     +'<div style="font-size:11px;color:var(--sub);font-weight:600;">'+(r.to==='all'?'전체':tkE(r.to))+(r.at?' · '+tkE(r.at):'')+' · '+ord.filter(function(d){return r.days.indexOf(d)>=0;}).map(function(d){return D[d];}).join('')+'</div></div>'
+     +'<button class="chip" style="background:var(--bg);" onclick="rtTog(\''+r.id+'\')">'+(r.on?'끄기':'켜기')+'</button><button class="chip" style="background:var(--bg);" onclick="rtDel(\''+r.id+'\')">🗑</button></div>';
+  });
+  h+='<div style="margin-top:10px;"><input class="fin" id="rt-t" placeholder="반복 지시 (예: 오픈 전 화장실 청소 점검)" style="font-size:14px;margin-bottom:8px;">'
+   +'<div style="display:flex;gap:8px;"><select class="fin" id="rt-to" style="font-size:13px;margin:0;"><option value="all">전체</option>'+partners.map(function(q){return '<option value="'+tkE(q.name)+'">'+tkE(q.name)+'</option>';}).join('')+'</select><input type="time" class="fin" id="rt-at" style="font-size:13px;margin:0;"></div>'
+   +'<div style="display:flex;gap:5px;margin:10px 0;">'+ord.map(function(d){var on=rtDays.indexOf(d)>=0;return '<button class="chip" style="flex:1;padding:9px 0;'+(on?'background:var(--acc);color:#fff;':'background:var(--bg);')+'" onclick="rtDay('+d+')">'+D[d]+'</button>';}).join('')+'</div>'
+   +'<button class="btn btn-out btn-sm" style="width:100%;" onclick="rtAdd()">＋ 반복 지시 추가</button></div></div>';
+  return h;
+}
+
+
+/* ═══ 🔔 푸시 · 📝 신청 승인 · 📊 주간 리포트 ═══ */
+var VAPID_PUB='BGZg4nnL3DQUhEhz944b2cRUyELZN8yfAdFX7YgLuVkyiAvssWrwS0LCdVXQgAIqZqTjNs2Eowbr6CnYm9ScqiM', reqList={};
+function pushOK(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);}
+function u8(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+function pushFn(){return location.origin+'/.netlify/functions/push';}
+function pushSend(eps){ if(!eps||!eps.length)return; fetch(pushFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoints:eps})}).catch(function(){}); }
+function pushStaff(who){
+  if(!sync.url)return;
+  fetch(dbPath('push')).then(function(r){return r.json();}).then(function(d){
+    if(!d)return; var eps=[];
+    Object.keys(d).forEach(function(k){ if(k.indexOf('s_')!==0||!d[k]||!d[k].ep)return;
+      if(who==='all'||(who.names&&who.names.indexOf(d[k].name)>=0)||(who.toks&&who.toks.indexOf(k.slice(2))>=0))eps.push(d[k].ep); });
+    pushSend(eps);
+  }).catch(function(){});
+}
+function pushOwnerOn(){
+  if(!sync.url){toast('먼저 직원 연결(Firebase)을 설정하세요');return;}
+  if(!pushOK()){toast('이 기기는 푸시를 지원하지 않아요');return;}
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted'){toast('알림이 거부됐어요 — 브라우저 설정에서 허용해 주세요');return;}
+    return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});});})
+    .then(function(sub){ try{localStorage.setItem('pf4_push','1');}catch(e){} fetch(dbPath('push/owner'),{method:'PUT',body:JSON.stringify({ep:sub.endpoint})}); toast('🔔 사장님 알림이 켜졌어요'); renderJoin(); });
+  }).catch(function(){toast('알림 설정 실패 — 서비스워커/HTTPS 환경인지 확인하세요');});
+}
+function pullReq(){
+  if(!sync.url)return;
+  fetch(dbPath('req')).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){reqList=d||{};renderReq();}).catch(function(){});
+}
+var RQT={off:'🏖 휴무 신청',swap:'🔄 근무 교대 요청',extra:'➕ 추가 근무 가능'};
+function renderReq(){
+  var el=$('td-req'); if(!el)return;
+  var ks=Object.keys(reqList).filter(function(k){return reqList[k]&&reqList[k].name;});
+  if(!ks.length){el.innerHTML='';return;}
+  var h='<div class="card" style="margin-bottom:12px;"><div style="font-size:15px;font-weight:900;margin-bottom:6px;">📝 직원 신청 '+ks.length+'건</div>';
+  ks.forEach(function(k){var q=reqList[k];
+    h+='<div style="padding:10px 0;border-top:.5px solid var(--line);"><div style="font-size:14px;font-weight:800;">'+tkE(q.name)+' · '+tkE(RQT[q.type]||q.type)+'</div>'
+     +'<div style="font-size:12px;color:var(--sub);font-weight:600;margin:2px 0 8px;">'+tkE(q.date)+(q.note?' · '+tkE(q.note):'')+'</div>'
+     +'<div class="btn-row"><button class="btn btn-out btn-sm" onclick="answerReq(\''+k+'\',0)">거절</button><button class="btn btn-g" style="flex:1;padding:11px;" onclick="answerReq(\''+k+'\',1)">✅ 승인</button></div></div>';
+  });
+  el.innerHTML=h+'</div>';
+}
+function answerReq(k,ok){
+  var q=reqList[k]; if(!q)return;
+  if(ok&&q.type==='off'&&String(q.date).slice(0,7)===getM()){
+    var p=partners.filter(function(x){return x.name===q.name;})[0], d=parseInt(String(q.date).slice(8));
+    if(p&&d>=1&&d<=31){ p.schedule[d]=0; save(); renderAll(); pushMe(); }
+  }
+  fetch(dbPath('reqres/'+k),{method:'PUT',body:JSON.stringify({s:ok?'ok':'no',ts:Date.now()})}).catch(function(){});
+  fetch(dbPath('req/'+k),{method:'DELETE'}).catch(function(){});
+  pushStaff({toks:[q.tok]});
+  delete reqList[k]; renderReq();
+  toast(ok?(q.type==='off'?'✅ 승인 · 해당일 스케줄에서 뺐어요':'✅ 승인했어요 (스케줄은 직접 조정하세요)'):'거절했어요');
+}
+function renderWeekly(){
+  var el=$('tk-week'); if(!el)return;
+  if(!sync.url){el.innerHTML='<div style="font-size:12px;color:var(--sub);font-weight:600;">직원 연결 후 지난 7일 지시 완료율을 볼 수 있어요.</div>';return;}
+  el.innerHTML='<div style="font-size:12px;color:var(--sub);font-weight:600;">불러오는 중…</div>';
+  var days=[],n=new Date(); for(var i=6;i>=0;i--){var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i);days.push(d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()));}
+  var all=tkLoad();
+  Promise.all(days.map(function(dk){return fetch(dbPath('done/'+dk)).then(function(r){return r.json();}).catch(function(){return null;});})).then(function(res){
+    var h='',tt=0,td=0,per={};
+    days.forEach(function(dk,i){
+      var L=(all[dk]||{}).list||[], dn=res[i]||{}, exp=0, got=0;
+      L.forEach(function(o){ var who=o.to==='all'?partners.map(function(p){return p.name;}):(Array.isArray(o.to)?o.to:[o.to]);
+        who.forEach(function(nm){ exp++; var ok=dn[o.id]&&dn[o.id][safeKey(nm)]; if(ok)got++; var q=per[nm]=per[nm]||{e:0,g:0}; q.e++; if(ok)q.g++; }); });
+      tt+=exp; td+=got; var pc=exp?Math.round(got/exp*100):0;
+      h+='<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px;font-weight:700;"><span style="width:44px;color:var(--sub);">'+dk.slice(5)+'</span><div style="flex:1;height:10px;background:var(--bg);border-radius:6px;overflow:hidden;"><div style="height:100%;width:'+pc+'%;background:#30D158;"></div></div><span style="width:72px;text-align:right;">'+(L.length?pc+'% ('+got+'/'+exp+')':'지시 없음')+'</span></div>';
+    });
+    var names=Object.keys(per).sort(function(a,b){return per[b].g/per[b].e-per[a].g/per[a].e;});
+    var top='<div style="font-size:14px;font-weight:900;margin-bottom:6px;">지난 7일 완료율 <span style="color:var(--acc);">'+(tt?Math.round(td/tt*100):0)+'%</span> <span style="font-size:11px;color:var(--sub);font-weight:700;">('+td+'/'+tt+'건)</span></div>';
+    var st=names.length?'<div style="margin-top:10px;padding-top:8px;border-top:.5px solid var(--line);">'+names.map(function(nm){var q=per[nm];return '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:3px 0;"><span>'+tkE(nm)+'</span><span>'+Math.round(q.g/q.e*100)+'% <span style="color:var(--sub);font-weight:600;">('+q.g+'/'+q.e+')</span></span></div>';}).join('')+'</div>':'';
+    el.innerHTML=top+h+st+'<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:8px;">이 기기에서 보낸 지시 기준 · 전체 지시는 전 직원 수로 계산해요</div>';
+  });
+}
+
+
+/* ═══ 🎤 음성 지시 — 버튼 하나, 말하면 지시 완성 ═══ */
+var vr=null, vTxt='', vPlan=null, vBusy=false;
+function vSup(){return window.SpeechRecognition||window.webkitSpeechRecognition;}
+function vAdd(k,n){var d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function vDayLabel(k){var t=tkDate(),w=['일','월','화','수','목','금','토'][new Date(k+'T00:00:00').getDay()],d=Math.round((new Date(k+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);
+  return (+k.slice(5,7))+'/'+(+k.slice(8))+' ('+w+')'+(d===0?' · 오늘':d===1?' · 내일':d===2?' · 모레':'');}
+function vInit(){
+  if($('vbtn'))return;
+  var st=document.createElement('style');
+  st.textContent='#vbtn{position:fixed;right:16px;bottom:96px;width:62px;height:62px;border-radius:50%;border:none;background:linear-gradient(135deg,#0A84FF,#0055CC);color:#fff;font-size:26px;z-index:120;box-shadow:0 6px 22px rgba(10,132,255,.45);cursor:pointer;}'
+   +'#vbtn::before,#vbtn::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(10,132,255,.55);animation:vpulse 2.4s ease-out infinite;}#vbtn::after{animation-delay:1.2s;}'
+   +'@keyframes vpulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}'
+   +'#vsheet{position:fixed;left:0;right:0;bottom:0;top:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:flex-end;}#vsheet.on{display:flex;}'
+   +'#vbox{width:100%;max-width:640px;margin:0 auto;background:var(--card,#fff);border-radius:26px 26px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;}'
+   +'.vwave{display:flex;gap:5px;justify-content:center;align-items:center;height:56px;margin:8px 0;}.vwave i{width:6px;height:14px;border-radius:4px;background:#0A84FF;animation:vw 1s ease-in-out infinite;}'
+   +'.vwave i:nth-child(2){animation-delay:.12s}.vwave i:nth-child(3){animation-delay:.24s}.vwave i:nth-child(4){animation-delay:.36s}.vwave i:nth-child(5){animation-delay:.48s}.vwave i:nth-child(6){animation-delay:.6s}.vwave i:nth-child(7){animation-delay:.72s}'
+   +'@keyframes vw{0%,100%{height:12px}50%{height:50px}}';
+  document.head.appendChild(st);
+  document.body.insertAdjacentHTML('beforeend','<button id="vbtn" onclick="vStart()" aria-label="음성 지시">🎤</button><div id="vsheet" onclick="if(event.target===this)vClose()"><div id="vbox"></div></div>');
+}
+function vClose(){ try{if(vr)vr.abort();}catch(e){} vr=null; $('vsheet').classList.remove('on'); }
+function vShow(h){ $('vbox').innerHTML=h; $('vsheet').classList.add('on'); }
+function vStart(){
+  vTxt=''; vPlan=null;
+  if(!vSup()){ vManual('이 브라우저는 음성 인식이 안 돼요. 키보드의 🎤(받아쓰기)로 말하거나 글로 적어 주세요.'); return; }
+  try{
+    vr=new (vSup())(); vr.lang='ko-KR'; vr.interimResults=true; vr.continuous=false;
+    vr.onresult=function(e){ var t=''; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; vTxt=t; var el=$('v-live'); if(el) el.textContent=t||'…'; };
+    vr.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed') vManual('마이크 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 글로 적어 주세요.'); else if(e.error==='no-speech') vManual('말소리가 들리지 않았어요. 다시 눌러 말하거나 글로 적어 주세요.'); };
+    vr.onend=function(){ if($('vsheet').classList.contains('on')&&!vBusy&&!vPlan){ if(vTxt.trim()) vProcess(vTxt.trim()); } };
+    vShow('<div style="text-align:center;"><div style="font-size:15px;font-weight:900;">듣고 있어요… 말씀하세요</div><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+      +'<div id="v-live" style="min-height:44px;font-size:16px;font-weight:700;line-height:1.5;color:var(--dark,#111);">…</div>'
+      +'<div style="font-size:11px;color:var(--sub,#888);font-weight:600;margin:6px 0 14px;">예) "내일 단체손님 12명 와, 근무자들한테 준비할 거 전달해"</div>'
+      +'<div style="display:flex;gap:8px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button><button class="btn btn-a" style="flex:2;padding:13px;" onclick="vDone()">말 끝났어요</button></div></div>');
+    vr.start();
+  }catch(e){ vManual('음성 인식을 시작하지 못했어요. 글로 적어 주세요.'); }
+}
+function vDone(){ try{vr&&vr.stop();}catch(e){} setTimeout(function(){ if(!vBusy&&!vPlan){ if(vTxt.trim()) vProcess(vTxt.trim()); else vManual('말소리가 들리지 않았어요. 글로 적어 주세요.'); } },400); }
+function vManual(msg){
+  try{if(vr)vr.abort();}catch(e){} vr=null;
+  vShow('<div style="font-size:15px;font-weight:900;margin-bottom:6px;">🎤 지시 내용</div><div style="font-size:12px;color:var(--sub,#888);font-weight:600;margin-bottom:8px;">'+tkE(msg||'')+'</div>'
+   +'<textarea class="fin" id="v-in" rows="3" placeholder="예) 내일 단체손님 12명, 근무자들한테 준비 전달해">'+tkE(vTxt)+'</textarea>'
+   +'<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button><button class="btn btn-a" style="flex:2;padding:13px;" onclick="vProcess($(\'v-in\').value.trim())">정리하기</button></div>');
+}
+function vWork(dk){ /* 그 날짜 근무자 이름들 (스케줄이 있는 달만) */
+  if(String(dk).slice(0,7)!==getM()) return null; var d=parseInt(dk.slice(8));
+  return partners.filter(function(p){return getH(p.schedule&&p.schedule[d])>0;}).map(function(p){return p.name;});
+}
+function vGuessDate(t){ var k=tkDate(); if(/모레/.test(t))return vAdd(k,2); if(/내일/.test(t))return vAdd(k,1); return k; }
+function vFallback(txt){
+  return {date:vGuessDate(txt),summary:txt,tasks:[{t:txt.replace(/\s+전달해.*$/,'').trim()||txt,to:'shift',at:'',pri:1}],fb:1};
+}
+function vProcess(txt){
+  if(!txt){toast('내용이 없어요');return;}
+  vBusy=true; vTxt=txt;
+  vShow('<div style="text-align:center;padding:18px 0;"><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:15px;font-weight:900;">지시로 정리하는 중…</div><div style="font-size:13px;color:var(--sub,#888);font-weight:600;margin-top:6px;">"'+tkE(txt)+'"</div></div>');
+  var c=aiCfg();
+  var run=c.key?vAI(txt,c).catch(function(){ toast('AI 정리 실패 → 말씀하신 그대로 지시로 만들어요'); return vFallback(txt); }):Promise.resolve(vFallback(txt));
+  run.then(function(plan){ vBusy=false; vPlan=vResolve(plan); vConfirm(); });
+}
+function vAI(txt,c){
+  var n=new Date(), t=tkDate(), w=['일','월','화','수','목','금','토'][n.getDay()];
+  var staff=partners.map(function(p){return p.name+'('+(p.role||'')+')';}).join(', ')||'(등록 없음)';
+  var sys='너는 소규모 매장 사장님의 음성 지시를 직원 전달용 업무로 바꾸는 비서다. 오늘은 '+t+' ('+w+'요일). 직원: '+staff+'. 사장님 말에서 (1) 대상 날짜 (2) 직원이 해야 할 준비·지시를 뽑아, 짧고 구체적인 존댓말 업무 3~8개로 만든다. 사장님이 말하지 않은 사실(인원수·시간·메뉴)은 지어내지 않는다. 단체손님 같은 상황에는 일반적으로 필요한 준비(좌석·재료·인력·청소·메뉴 확인 등)를 제안해도 되며 그런 제안은 pri를 0으로 한다. 사장님이 직접 말한 핵심은 pri 1. 각 업무의 to는 "all"(전 직원), "shift"(그 날짜 근무자 전원), "manager"(매니저·점장), 또는 직원 이름 중 하나. 대상 언급이 없으면 shift. 오직 JSON 객체만 출력: {"date":"YYYY-MM-DD","summary":"한 줄 요약","tasks":[{"t":"","to":"","at":"HH:MM 또는 빈문자열","pri":0}]}';
+  return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:c.model||'claude-sonnet-5-5',max_tokens:1500,system:sys,messages:[{role:'user',content:txt}]})})
+  .then(function(r){if(!r.ok)throw new Error('http');return r.json();}).then(function(j){
+    var x=(j.content&&j.content[0]&&j.content[0].text)||'', m=x.match(/\{[\s\S]*\}/); if(!m)throw new Error('parse');
+    var o=JSON.parse(m[0]); if(!o.tasks||!o.tasks.length)throw new Error('parse'); return o;
+  });
+}
+function vResolve(plan){
+  var dk=/^\d{4}-\d{2}-\d{2}$/.test(plan.date||'')?plan.date:tkDate(); if(dk<tkDate()) dk=tkDate();
+  var work=vWork(dk), mgr=partners.filter(function(p){return /매니저|점장|실장|팀장/.test(p.role||'');}).map(function(p){return p.name;}), names=partners.map(function(p){return p.name;});
+  var T=(plan.tasks||[]).slice(0,10).map(function(o,i){
+    var to=o.to, lab;
+    if(to==='all'){ lab='전 직원'; }
+    else if(to==='manager'){ if(mgr.length){to=mgr;lab='매니저 '+mgr.join(', ');} else {to='all';lab='전 직원 (매니저 지정 없음)';} }
+    else if(names.indexOf(to)>=0){ lab=to; }
+    else { if(work&&work.length){to=work;lab=(work.length)+'명 (근무자)';} else {to='all';lab='전 직원'+(work===null?' (그날 스케줄 없음)':' (근무자 없음)');} }
+    return {id:'v'+Date.now().toString(36)+i,t:String(o.t||'').slice(0,200),to:to,at:/^\d{1,2}:\d{2}$/.test(o.at||'')?o.at:'',pri:o.pri?1:0,on:1,lab:lab};
+  }).filter(function(o){return o.t;});
+  return {date:dk,summary:plan.summary||'',tasks:T,fb:plan.fb};
+}
+function vConfirm(){
+  var P=vPlan;
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:16px;font-weight:900;">🎤 이렇게 보낼까요?</div><span style="font-size:12px;font-weight:800;padding:5px 10px;border-radius:9px;background:rgba(10,132,255,.12);color:#0A84FF;">'+vDayLabel(P.date)+'</span></div>'
+   +'<div style="font-size:12px;color:var(--sub,#888);font-weight:600;margin:6px 0 4px;">"'+tkE(vTxt)+'"</div>'+(P.fb?'<div style="font-size:11px;color:#B26A00;font-weight:700;">AI 키가 없어 말씀하신 그대로 한 개 지시로 만들었어요. 🔑 AI 설정을 하면 준비 목록까지 만들어 줘요.</div>':'');
+  P.tasks.forEach(function(o,i){
+    h+='<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:.5px solid var(--line,#eee);"><input type="checkbox" '+(o.on?'checked':'')+' onchange="vPlan.tasks['+i+'].on=this.checked?1:0" style="margin-top:4px;width:18px;height:18px;">'
+     +'<div style="flex:1;"><div style="font-size:14px;font-weight:700;line-height:1.5;">'+(o.pri?'⭐ ':'')+(o.at?'<span style="color:#0A84FF;">'+tkE(o.at)+'</span> ':'')+tkE(o.t)+'</div><div style="font-size:11px;color:var(--sub,#888);font-weight:700;">→ '+tkE(o.lab)+'</div></div></div>';
+  });
+  h+='<div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vStart()">🎤 다시</button><button class="btn btn-g" style="flex:2;padding:14px;" onclick="vSend()">📣 보내기</button></div>';
+  vShow(h);
+}
+function tkPublish(dk,items){
+  var all=tkLoad(), cur=(all[dk]||{}).list||[], ids={};
+  var L=cur.concat(items.map(function(o){return {id:o.id,t:o.t,to:o.to,at:o.at,pri:o.pri};}));
+  all[dk]={list:L,ts:Date.now()}; tkSaveAll(all);
+  if(sync.url){
+    trPut(dk,L)
+     .then(function(r){if(!r.ok)throw 0;toast('📣 직원 앱으로 전송했어요');
+       var tg='all',nm=[]; items.forEach(function(o){ if(o.to==='all')nm=null; else if(nm)nm=nm.concat(o.to); });
+       if(nm)tg={names:nm}; pushStaff(tg); }).catch(function(){toast('⚠️ 전송 실패 — 연결을 확인하세요');});
+  } else toast('저장됨 · 직원 연결이 없어 📋 카톡 복사로 보내세요');
+}
+function vSend(){
+  var items=vPlan.tasks.filter(function(o){return o.on;});
+  if(!items.length){toast('보낼 지시가 없어요');return;}
+  tkPublish(vPlan.date,items); vClose(); vPlan=null;
+  var p=$('pg-task'); if(p&&p.classList.contains('on')) renderTask();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',vInit); else vInit();
+
+
+/* ═══ 🌏 지시 자동 번역 (직원 언어별) ═══ */
+var LANGN={en:'English',vi:'Vietnamese',zh:'Simplified Chinese',ne:'Nepali',uz:'Uzbek',th:'Thai',km:'Khmer',id:'Indonesian',mn:'Mongolian',ru:'Russian'};
+function trAttach(L){
+  var c=aiCfg(); if(!c.key||!sync.url) return Promise.resolve(L);
+  return fetch(dbPath('lang')).then(function(r){return r.json();}).then(function(d){
+    var set={}; Object.keys(d||{}).forEach(function(k){var v=d[k]; if(v&&v!=='ko'&&LANGN[v]) set[v]=1;});
+    var langs=Object.keys(set); if(!langs.length) return L;
+    var sys='You translate short Korean work instructions for cafe/restaurant staff into simple, natural, polite everyday language (easy words a non-native Korean worker understands). Keep numbers, times, names and menu names. Target languages: '+langs.map(function(l){return l+'='+LANGN[l];}).join(', ')+'. Output ONLY a JSON object mapping each language code to an array of translated strings in the same order and count as the input array.';
+    return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:c.model||'claude-sonnet-5-5',max_tokens:3000,system:sys,messages:[{role:'user',content:JSON.stringify(L.map(function(o){return o.t;}))}]})})
+    .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+      var x=(j.content&&j.content[0]&&j.content[0].text)||'', m=x.match(/\{[\s\S]*\}/); if(!m)throw 0; var a=JSON.parse(m[0]);
+      return L.map(function(o,i){ var tr={}; langs.forEach(function(l){ if(a[l]&&typeof a[l][i]==='string'&&a[l][i].trim()) tr[l]=a[l][i].slice(0,400); }); return Object.assign({},o,{tr:tr}); });
+    });
+  }).catch(function(){ return L; });
+}
+function trPut(dk,L){
+  return trAttach(L).then(function(L2){ return fetch(dbPath('tasks/'+dk),{method:'PUT',body:JSON.stringify({list:L2,by:biz.name||'',ts:Date.now()})}); });
+}
+
+function newCode(){ var c='',ch='abcdefghjkmnpqrstuvwxyz23456789'; for(var i=0;i<12;i++) c+=ch[Math.floor(Math.random()*ch.length)]; return c; }
+function dbPath(path){ return sync.url.replace(/\/+$/,'')+'/pf/'+sync.code+'/'+path+'.json'; }
+function safeKey(n){ return String(n).replace(/[.$#\[\]\/]/g,'_'); }
+function syncSave(){
+  var u=($('sync-url').value||'').trim().replace(/\/+$/,'');
+  if(!/^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){ toast('주소 형식이 달라요 (https://…firebaseio.com)'); return; }
+  var code=sync.code||newCode();
+  sync={url:u,code:code};
+  fetch(dbPath('ping'),{method:'PUT',body:JSON.stringify(Date.now())}).then(function(r){
+    if(!r.ok) throw new Error(r.status);
+    localStorage.setItem('pf4_sync',JSON.stringify(sync)); syncState='ok'; syncAt=getNowTime();
+    toast('✅ 연결 성공! 직원 앱 링크를 다시 보내주세요'); startSync(); renderSyncCard();
+  }).catch(function(e){
+    sync={url:'',code:''}; syncState='fail'; renderSyncCard();
+    toast('연결 실패: 주소가 맞는지, 테스트 모드인지 확인하세요');
+  });
+}
+function syncOff(){
+  if(!confirm('직원 연결을 끊을까요? (이미 보낸 직원 앱은 사장님께 자동 전송이 안 돼요)')) return;
+  localStorage.removeItem('pf4_sync'); sync={url:'',code:''}; syncState='off'; clearInterval(syncTimer); renderSyncCard(); renderDash();
+}
+function renderSyncCard(){
+  var st=$('sync-status'); if(!st) return;
+  if(sync.url){ st.innerHTML=(syncState==='fail'?'<span style="color:var(--red)">🔴 연결 오류 · 다시 시도 중</span>':'<span style="color:#1A7A3C">🟢 연결됨'+(syncAt?' · 마지막 동기화 '+syncAt:'')+'</span>'); $('sync-url').value=sync.url; }
+  else st.innerHTML='<span style="color:var(--sub)">⚪ 아직 연결 전 (연결 전에도 문자 보고 방식으로 쓸 수 있어요)</span>';
+}
+// 직원 출퇴근 가져오기 + 스케줄 올리기
+function syncTick(){
+  if(!sync.url) return;
+  pullAck();
+  pullDone();
+  pullJoin();
+  pullReq();
+  routineAuto();
+  fetch(dbPath('att')).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    var changed=false;
+    if(d){ Object.keys(d).forEach(function(date){
+      Object.keys(d[date]||{}).forEach(function(nm){
+        var idx=-1; partners.forEach(function(p,i){ if(safeKey(p.name)===nm) idx=i; });
+        if(idx<0) return;
+        var r=d[date][nm]||{}; attData[date]=attData[date]||{}; var cur=attData[date][idx]||{};
+        if(r.in&&cur.in!==r.in){ cur.in=r.in; changed=true; }
+        if(r.out&&cur.out!==r.out){ cur.out=r.out; changed=true; }
+        if(cur.in) attData[date][idx]=cur;
+      });
+    }); }
+    syncState='ok'; syncAt=getNowTime();
+    if(changed){ saveAtt(); renderAtt(); renderToday(); }
+    renderDash(); renderSyncCard();
+    pushSchedule();
+  }).catch(function(){ syncState='fail'; renderSyncCard(); renderDash(); });
+}
+/* 직원별 비밀코드: 본인 링크를 가진 사람만 본인 정보 경로를 알 수 있어요 */
+function tokOf(name){
+  var m={}; try{m=JSON.parse(localStorage.getItem('pf4_tok')||'{}');}catch(e){}
+  if(!m[name]){ m[name]=newCode().slice(0,8); try{localStorage.setItem('pf4_tok',JSON.stringify(m));}catch(e){} }
+  return m[name];
+}
+function meKey(name){ return safeKey(name)+'_'+tokOf(name); }
+function realYm(){ var n=new Date(); return n.getFullYear()+'-'+pad2(n.getMonth()+1); }
+function nextYm(ym){ var y=+ym.slice(0,4), m=+ym.slice(5)+1; if(m>12){m=1;y++;} return y+'-'+pad2(m); }
+function partnersFor(ym){
+  if(ym===getM()) return partners;
+  try{ return JSON.parse(localStorage.getItem('pf4_'+ym)||'null'); }catch(e){ return null; }
+}
+function calcMonthFor(p,ym){
+  var y=+ym.slice(0,4), mo=+ym.slice(5), last=new Date(y,mo,0).getDate(), first=new Date(y,mo-1,1).getDay(), totalH=0, weekly=[0,0,0,0,0,0];
+  for(var d=1; d<=last; d++){ var h=getH(p.schedule[d]||0); totalH+=h; weekly[Math.floor((d+first-1)/7)]+=h; }
+  var holiday=0; weekly.forEach(function(h){ if(h>=15) holiday+=Math.round((Math.min(h,40)/40)*8*p.wage); });
+  var base=totalH*p.wage;
+  return {totalH:Math.round(totalH*10)/10, base:base, holiday:holiday, ttl:base+holiday};
+}
+function contractData(p,totalH){
+  var ba=biz.addr||'협의';
+  var ins4=totalH>=15?'국민연금·건강보험·고용보험·산재보험 적용':'주 15시간 미만 — 4대보험 미적용';
+  var wk=totalH>=15?'주휴수당 포함 (근로기준법 제55조)':'주휴수당 미적용 (주 15시간 미만)';
+  return [
+   {t:'제1조 근무장소 및 업무내용',rows:[['근무 장소',ba],['담당 업무',p.role+' 관련 업무 일체']]},
+   {t:'제2조 근로시간 및 휴게',rows:[['근로 형태','파트타임(시간제) — 스케줄 합의에 따름'],['월 근무시간',totalH+'H (변동 가능)'],['휴게시간','4시간 근무 시 30분, 8시간 근무 시 1시간'],['주휴일',wk]]},
+   {t:'제3조 임금',rows:[['확정 시급','₩'+p.wage.toLocaleString()+' 원'],['기본 산정','시급 × 근무시간 (월별 스케줄 기준)'],['주휴수당','주 15시간 이상 시 자동 산정'],['지급 방법','근로자 지정 계좌 직접 지급'],['지급일','매월 10일 (익월 정산)'],['초과근무','법정근로시간 초과 시 통상임금의 50% 가산']]},
+   {t:'제4조 사회보험',rows:[['적용 현황',ins4],['국민연금','근로자 4.75% / 사업주 4.75% (2026년)'],['건강보험','근로자 3.595% / 사업주 3.595% (+장기요양 건강보험료의 13.14%)'],['고용보험','근로자 0.9%'],['산재보험','전액 사업주 부담']]},
+   {t:'제5조 계약기간',rows:[['계약 형태','기간의 정함이 없는 근로계약'],['계약 시작일',p.startDate||'실제 근무 개시일'],['해지 통보','일방 해지 시 30일 전 사전 통보']]},
+   {t:'제6조 청소 및 위생관리 의무',rows:[['담당 구역',p.clean||'별도 협의'],['청소 기준','바닥 청소, 테이블·의자 소독, 쓰레기통 비우기, 집기 세척·정리'],['위생 의무','식품위생법에 따라 개인 위생 관리, 오염 시 즉시 보고']]},
+   {t:'제7조 복장 및 용모 규정',rows:[['복장 기준',p.dress||'업장 기준에 따름'],['세부 규정','청결·단정, 과도한 장신구·향수 금지, 머리·손톱 청결, 슬리퍼·샌들 금지'],['유니폼','근무 중 착용, 퇴사 시 반납']]},
+   {t:'제8조 기타 근로조건',rows:[['관련 법령','명시되지 않은 사항은 근로기준법 및 관련 법령을 따름'],['직장 내 괴롭힘','근로기준법 제76조의2에 따름'],['계약서 보관','서명한 계약서를 사업주와 근로자가 1부씩 보관']]}
+  ];
+}
+function buildMe(p,ym){
+  var cal={};
+  [ym,nextYm(ym)].forEach(function(m){
+    var list=partnersFor(m); if(!list) return;
+    var q=list.filter(function(x){return x.name===p.name;})[0]; if(!q||!q.schedule) return;
+    var last=new Date(+m.slice(0,4),+m.slice(5),0).getDate(), c={};
+    for(var d=1; d<=last; d++){ var v=q.schedule[d]||0; if(getH(v)>0) c[d]={t:schedText(v),h:getH(v)}; }
+    cal[m]=c;
+  });
+  var r=calcMonthFor(p,ym), ins=calcIns(r.ttl,r.totalH), net=Math.max(0,Math.round(r.ttl)-ins.tot);
+  return {upd:getTodayKey()+' '+getNowTime(), name:p.name, role:p.role, wage:p.wage,
+    biz:{name:biz.name||'',owner:biz.owner||'',addr:biz.addr||'',phone:biz.phone||''},
+    cal:cal,
+    pay:{ym:ym,hours:r.totalH,base:Math.round(r.base),holiday:r.holiday,gross:Math.round(r.ttl),pen:ins.pen,hea:ins.hea,ltc:ins.ltc,emp:ins.emp,inc:ins.inc,ins:ins.tot,net:net},
+    contract:contractData(p,r.totalH)};
+}
+function pushMe(){
+  if(!sync.url) return;
+  var ym=realYm(), list=partnersFor(ym);
+  if(!list||!list.length) return;
+  list.forEach(function(q){
+    if(!q.schedule) return;
+    fetch(dbPath('me/'+encodeURIComponent(meKey(q.name))),{method:'PUT',body:JSON.stringify(buildMe(q,ym))}).catch(function(){});
+  });
+}
+function pushSchedule(){ pushMe(); }
+var ackMap={};
+function pullAck(){
+  if(!sync.url) return;
+  fetch(dbPath('ack')).then(function(r){return r.json();}).then(function(d){ ackMap=d||{}; renderStaff(); }).catch(function(){});
+}
+function pad2(n){ return String(n).padStart(2,'0'); }
+function startSync(){ clearInterval(syncTimer); if(!sync.url) return; syncTick(); syncTimer=setInterval(function(){ if(!document.hidden) syncTick(); },15000); }
+
+// ── 대시보드 ──
+function renderDash(){
+  if(!$('dh-cost')) return;
+  var y=parseInt(getM().split('-')[0]), mo=parseInt(getM().split('-')[1]), last=new Date(y,mo,0).getDate();
+  var data=calcSettle();
+  var cost=data.reduce(function(a,b){return a+b.ttl;},0), hrs=data.reduce(function(a,b){return a+b.totalH;},0);
+  $('dh-cost').textContent='₩'+fmt(cost); $('dh-hours').textContent=(Math.round(hrs*10)/10)+'H';
+  // 연결 상태
+  $('dh-sync').innerHTML=sync.url
+    ?'<div style="font-size:12px;font-weight:800;padding:9px 12px;border-radius:12px;background:'+(syncState==='fail'?'rgba(255,69,58,.12);color:#D70015':'rgba(48,209,88,.14);color:#1A7A3C')+';">'+(syncState==='fail'?'🔴 직원 연결 오류':'🟢 직원 앱 연결됨'+(syncAt?' · '+syncAt+' 동기화':''))+'</div>'
+    :'<div style="font-size:12px;font-weight:800;padding:9px 12px;border-radius:12px;background:rgba(255,159,10,.14);color:#B26A00;cursor:pointer;" onclick="goTab(\'staff\')">⚪ 직원 앱이 아직 연결 전이에요 · 눌러서 연결하기 ›</div>';
+  // 오늘 출근율
+  var n=new Date(), tk=getTodayKey(), at=attData[tk]||{}, on=0, came=0;
+  if(isThisMonth()){ partners.forEach(function(p,i){ if(getH(p.schedule[n.getDate()]||0)>0){ on++; if((at[i]||{}).in) came++; } }); }
+  $('dh-rate').textContent=on?Math.round(came/on*100)+'%':'-';
+  // 일별 근무 인원 막대
+  var maxC=1, cnts=[];
+  for(var d=1;d<=last;d++){ var c=0; partners.forEach(function(p){ if(getH(p.schedule[d]||0)>0) c++; }); cnts.push(c); if(c>maxC) maxC=c; }
+  var bars='<div style="display:flex;align-items:flex-end;gap:2px;height:90px;">';
+  cnts.forEach(function(c,k){
+    var today=isThisMonth()&&k+1===n.getDate();
+    bars+='<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;"><div title="'+(k+1)+'일 '+c+'명" style="height:'+(c/maxC*100)+'%;min-height:'+(c?3:1)+'px;background:'+(today?'#FF9F0A':c?'#0A84FF':'#E5E5EA')+';border-radius:3px 3px 0 0;"></div></div>';
+  });
+  bars+='</div><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--sub);font-weight:700;margin-top:5px;"><span>1일</span><span>'+Math.ceil(last/2)+'일</span><span>'+last+'일</span></div>';
+  var thin=[]; cnts.forEach(function(c,k){ if(c===0) thin.push(k+1); });
+  bars+=thin.length&&partners.length?'<div style="font-size:12px;font-weight:700;color:#B26A00;margin-top:10px;">⚠️ 근무자가 한 명도 없는 날: '+thin.slice(0,10).join(', ')+'일'+(thin.length>10?' 외 '+(thin.length-10)+'일':'')+'</div>':'';
+  $('dh-days').innerHTML=partners.length?bars:'<div class="empty"><div class="et">직원을 등록하면 그래프가 나와요</div></div>';
+  // 직원별 인건비
+  var maxT=1; data.forEach(function(p){ if(p.ttl>maxT) maxT=p.ttl; });
+  $('dh-staff').innerHTML=data.length?data.map(function(p){
+    return '<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:5px;"><span>'+p.name+' <span style="color:var(--sub);font-weight:600;">'+(Math.round(p.totalH*10)/10)+'H</span></span><span>₩'+fmt(p.ttl)+'</span></div><div style="height:9px;background:var(--bg);border-radius:6px;overflow:hidden;"><div style="height:100%;width:'+(p.ttl/maxT*100)+'%;background:'+p.color+';border-radius:6px;"></div></div></div>';
+  }).join(''):'<div class="empty"><div class="et">직원이 없어요</div></div>';
+  // 성실도: 오늘 이전 날짜 중 스케줄 있었던 날의 출근/지각/결근
+  var lateAll=0, rows='';
+  var lim=isThisMonth()?n.getDate()-1:last;
+  if(new Date(y,mo-1,1)>n) lim=0;
+  partners.forEach(function(p,i){
+    var sched=0, ok=0, late=0, abs=0;
+    for(var d=1;d<=lim;d++){
+      var v=p.schedule[d]||0; if(getH(v)<=0) continue; sched++;
+      var rec=(attData[y+'-'+pad2(mo)+'-'+pad2(d)]||{})[i];
+      if(!rec||!rec.in){ abs++; continue; }
+      var sm=schedStartMin(v), a=rec.in.split(':'), im=parseInt(a[0])*60+parseInt(a[1]);
+      if(sm!==null&&im>sm+10) late++; else ok++;
+    }
+    lateAll+=late+abs;
+    var pct=sched?Math.round(ok/sched*100):null;
+    rows+='<div class="pi"><div class="av" style="background:'+p.color+';width:38px;height:38px;font-size:15px;">'+p.name[0]+'</div><div class="pi-info"><div class="pi-name" style="font-size:14px;">'+p.name+'</div><div style="font-size:12px;color:var(--sub);font-weight:600;">'+(sched?'근무 '+sched+'회 · 정상 '+ok+' · 지각 '+late+' · 미출근 '+abs:'지난 근무 기록 없음')+'</div></div><div style="font-size:18px;font-weight:900;color:'+(pct===null?'var(--sub)':pct>=90?'#1A7A3C':pct>=70?'#B26A00':'#D70015')+'">'+(pct===null?'-':pct+'%')+'</div></div>';
+  });
+  $('dh-att').innerHTML=rows||'<div class="empty"><div class="et">직원이 없어요</div></div>';
+  $('dh-late').textContent=lateAll+'건';
+}
 
 </script>
 </body>
