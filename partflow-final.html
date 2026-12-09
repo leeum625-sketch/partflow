@@ -2491,7 +2491,7 @@ function safeKey(n){ return String(n).replace(/[.$#\[\]\/]/g,'_'); }
 function syncSave(){
   var u=($('sync-url').value||'').trim().replace(/\/+$/,'');
   if(!/^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){ toast('주소 형식이 달라요 (https://…firebaseio.com)'); return; }
-  var code=sync.code||newCode();
+  var code='7x4krqgrszxr'; /* 가게 고정 팀 코드: 기기·브라우저가 달라도 같은 데이터를 보도록 항상 동일 코드 사용 */
   sync={url:u,code:code};
   fetch(dbPath('ping'),{method:'PUT',body:JSON.stringify(Date.now())}).then(function(r){
     if(!r.ok) throw new Error(r.status);
