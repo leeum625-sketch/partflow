@@ -92,6 +92,7 @@ function fromUrl(){
   var q=new URLSearchParams(location.search), n=q.get('n');
   if(q.get('j')&&!n){ inv={o:q.get('o')||'',b:q.get('b')||'',s:q.get('s')||'',c:q.get('c')||''}; try{localStorage.setItem('pfs_inv',JSON.stringify(inv));}catch(e){} }
   else { try{inv=JSON.parse(localStorage.getItem('pfs_inv')||'null');}catch(e){inv=null;} }
+  if(!n&&!(inv&&inv.s&&inv.c)){ inv={o:(inv&&inv.o)||'',b:(inv&&inv.b)||'',s:'https://partflow-2bd31-default-rtdb.asia-southeast1.firebasedatabase.app',c:'7x4krqgrszxr'}; } /* 링크 없이 주소만 열어도 가입 가능 (기본 연결) */
   if(n){ prof={name:n,owner:q.get('o')||'',biz:q.get('b')||'',s:q.get('s')||'',c:q.get('c')||'',t:q.get('t')||''}; sv(); }
 }
 function setManifest(){
