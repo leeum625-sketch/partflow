@@ -1,4 +1,4 @@
-const CACHE = 'partflow-v14';
+const CACHE = 'partflow-v15';
 const FILES = ['./partflow-final.html','./partflow-launcher.html','./partflow-staff.html','./manifest.json','./icon.svg'];
 
 self.addEventListener('install', function(e){
