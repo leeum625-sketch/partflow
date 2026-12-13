@@ -36,8 +36,16 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
 .fin{width:100%;border:none;border-bottom:2px solid var(--line);padding:12px 0;font-size:17px;font-weight:700;font-family:inherit;outline:none;margin-bottom:14px;background:transparent;}
 .fin:focus{border-color:var(--acc);}
 .note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:10px;font-weight:600;}
-.toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;padding:13px 22px;border-radius:30px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;white-space:nowrap;}
+.toast{z-index:70 !important;position:fixed;bottom:calc(100px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;padding:13px 22px;border-radius:30px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;white-space:nowrap;}
 .toast.show{opacity:1;}
+.a2{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));animation:a2up .3s ease;}
+.a2-in{max-width:520px;margin:0 auto;background:#fff;border-radius:22px;padding:20px 18px 12px;box-shadow:0 -6px 30px rgba(0,0,0,.18);position:relative;}
+.a2-t{font-size:17px;font-weight:900;margin-bottom:10px;padding-right:30px;}
+.a2-s{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:7px 0;line-height:1.4;}
+.a2-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.a2-s svg{vertical-align:-3px;}
+.a2-x{position:absolute;top:8px;right:10px;border:none;background:none;font-size:28px;color:var(--sub);cursor:pointer;line-height:1;padding:4px 8px;}
+@keyframes a2up{from{transform:translateY(100%)}to{transform:none}}
 .ban{background:#fff;border:1.5px dashed var(--acc);border-radius:16px;padding:14px;margin-bottom:14px;font-size:13px;font-weight:700;}
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom,0px);}
 .tabbar .in2{max-width:520px;margin:0 auto;display:flex;padding:6px 6px 8px;}
@@ -93,7 +101,17 @@ function fromUrl(){
   if(q.get('j')&&!n){ inv={o:q.get('o')||'',b:q.get('b')||'',s:q.get('s')||'',c:q.get('c')||''}; try{localStorage.setItem('pfs_inv',JSON.stringify(inv));}catch(e){} }
   else { try{inv=JSON.parse(localStorage.getItem('pfs_inv')||'null');}catch(e){inv=null;} }
   if(!n&&!(inv&&inv.s&&inv.c)){ inv={o:(inv&&inv.o)||'',b:(inv&&inv.b)||'',s:'https://partflow-2bd31-default-rtdb.asia-southeast1.firebasedatabase.app',c:'7x4krqgrszxr'}; } /* 링크 없이 주소만 열어도 가입 가능 (기본 연결) */
-  if(n){ prof={name:n,owner:q.get('o')||'',biz:q.get('b')||'',s:q.get('s')||'',c:q.get('c')||'',t:q.get('t')||''}; sv(); }
+  if(n){ var t0=q.get('t')||'';
+    if(!(prof&&prof.name===n&&(prof.t||'')===t0)){ prof={name:n,owner:q.get('o')||'',biz:q.get('b')||'',s:q.get('s')||'',c:q.get('c')||'',t:t0}; if(q.get('l'))prof.lang=q.get('l'); sv(); } }
+}
+/* 아이폰: 홈 화면 앱은 사파리와 저장공간이 따로라서, 가입한 뒤 추가해도 이어지도록 주소에 내 연결 정보를 담아 둠 */
+function iosCarry(){
+  try{
+    if(!isIOS()||isStandalone()||!prof||!prof.t||!prof.s)return;
+    var q=new URLSearchParams(location.search); if(q.get('n')===prof.name&&q.get('t')===prof.t)return;
+    var u=location.pathname+'?n='+encodeURIComponent(prof.name)+'&o='+encodeURIComponent(prof.owner||'')+'&b='+encodeURIComponent(prof.biz||'')+'&s='+encodeURIComponent(prof.s)+'&c='+encodeURIComponent(prof.c||'')+'&t='+encodeURIComponent(prof.t)+'&l='+encodeURIComponent(lg());
+    history.replaceState(null,'',u); setManifest();
+  }catch(e){}
 }
 function setManifest(){
   try{
@@ -101,12 +119,44 @@ function setManifest(){
     var m={name:'직원 '+(prof?prof.name:''),short_name:'출퇴근',start_url:base,scope:base.replace(/[^\/]*(\?.*)?$/,''),display:'standalone',background_color:'#F2F2F7',theme_color:'#0A84FF',
       icons:[{src:new URL('icon.svg',base).href,sizes:'any',type:'image/svg+xml',purpose:'any'}]};
     var b=new Blob([JSON.stringify(m)],{type:'application/manifest+json'});
+    var o=document.querySelector('link[rel="manifest"]'); if(o)o.remove();
     var l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(b);document.head.appendChild(l);
   }catch(e){}
 }
 var dp=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;render();});
-function install(){ if(dp){dp.prompt();dp=null;} }
+window.addEventListener('appinstalled',function(){ dp=null; a2hsClose(); });
+function install(){ if(!dp)return; var d=dp; dp=null; d.prompt(); if(d.userChoice)d.userChoice.then(function(r){ if(r&&r.outcome==='accepted')a2hsClose(); else a2hsUpd(); }).catch(function(){}); }
+
+/* ── 홈 화면에 추가 안내 (처음 열 때 바로, 닫으면 다시 안 물음) ── */
+var A2K='pfs_a2hs_off';
+var IC_SHARE='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+var IC_ADD='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+function isStandalone(){ try{ return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(e){ return false; } }
+function isIOS(){ var u=navigator.userAgent; return /iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1); }
+function inApp(){ return /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent); }
+function a2hsOff(){ try{ return !!localStorage.getItem(A2K); }catch(e){ return false; } }
+function a2Step(k,t){ return '<div class="a2-s"><span class="a2-n">'+k+'</span><span>'+t+'</span></div>'; }
+function openExternal(){ location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); }
+function a2hsBody(){
+  var ios=isIOS();
+  if(inApp()){
+    if(!ios&&/KAKAOTALK/i.test(navigator.userAgent)) return '<div class="a2-t">크롬으로 열어야 앱으로 설치돼요</div><div class="note" style="margin:0 0 12px;">카톡 안에서는 홈 화면에 추가가 안 돼요.</div><button class="sm p" onclick="openExternal()">크롬으로 열기</button>';
+    return '<div class="a2-t">'+(ios?'Safari':'크롬')+'로 열어야 앱으로 설치돼요</div>'+a2Step(1,'화면 구석의 <b>⋯</b> 메뉴를 눌러요')+a2Step(2,ios?'<b>Safari로 열기</b>를 골라요':'<b>다른 브라우저로 열기</b>를 골라요')+a2Step(3,'열린 화면에 뜨는 안내대로 추가해요');
+  }
+  if(ios) return '<div class="a2-t">홈 화면에 추가하면 앱처럼 써요</div>'
+    +(prof?'':'<div class="note" style="margin:0 0 8px;color:var(--dark);">아이폰은 <b>먼저 추가</b>하고, 홈 화면 아이콘으로 열어서 가입해 주세요.</div>')
+    +a2Step(1,'화면 아래(또는 위) 공유 버튼 '+IC_SHARE+' 을 눌러요')+a2Step(2,'<b>홈 화면에 추가</b> '+IC_ADD+' 를 골라요')+a2Step(3,'오른쪽 위 <b>추가</b>를 누르면 끝');
+  if(dp) return '<div class="a2-t">이 폰에 앱으로 설치할까요?</div><div class="note" style="margin:0 0 12px;">홈 화면 아이콘으로 바로 열리고, 지시 알림도 받을 수 있어요.</div><button class="sm p" onclick="install()">📲 앱 설치하기</button>';
+  return '<div class="a2-t">홈 화면에 추가하면 앱처럼 써요</div>'+a2Step(1,'크롬 오른쪽 위 <b>⋮</b> 메뉴를 눌러요')+a2Step(2,'<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 골라요')+a2Step(3,'<b>설치</b>를 누르면 끝');
+}
+function a2hsShow(force){
+  if(isStandalone()||(!force&&a2hsOff()))return;
+  var s=$('a2hs'); if(!s){ s=document.createElement('div'); s.id='a2hs'; s.className='a2'; document.body.appendChild(s); }
+  s.innerHTML='<div class="a2-in" role="dialog" aria-label="홈 화면에 추가 안내"><button class="a2-x" aria-label="닫기" onclick="a2hsClose()">×</button>'+a2hsBody()+'<button class="sm" style="background:none;color:var(--sub);font-size:13px;" onclick="a2hsClose()">닫기 · 다시 묻지 않아요</button></div>';
+}
+function a2hsUpd(){ if($('a2hs')) a2hsShow(true); }
+function a2hsClose(){ try{ localStorage.setItem(A2K,'1'); }catch(e){} var s=$('a2hs'); if(s)s.remove(); }
 
 /* ── 클라우드 ── */
 function sk(n){return String(n).replace(/[.$#\[\]\/]/g,'_');}
@@ -148,7 +198,7 @@ function doJoin(){
   if(!n){toast('이름을 입력하세요');return;} if(ph.replace(/\D/g,'').length<9){toast('연락처를 입력하세요');return;}
   if(!/^\d{4}$/.test(pin)){toast('PIN은 숫자 4자리예요');return;}
   prof={name:n,phone:ph,owner:inv.o,biz:inv.b,s:inv.s,c:inv.c,t:rtok(),pend:1,pin:hsh(pin),bank:v('j-bank'),emg:v('j-e'),hope:v('j-h'),lang:(inv&&inv.lang)||'ko'};
-  unl=true;sv();setManifest();render();sendJoin();putLang();toast('가입 신청 완료! 사장님 승인을 기다려요');
+  unl=true;sv();remUnl();iosCarry();setManifest();render();sendJoin();putLang();toast('가입 신청 완료! 사장님 승인을 기다려요');
 }
 function joinForm(){
   return '<div class="hd" style="display:flex;align-items:flex-end;"><div><div class="biz">'+esc(inv.b||'PARTFLOW')+'</div><div class="nm">'+L10('j_title')+'</div></div>'+langSel()+'</div><div class="card"><div class="note" style="margin:0 0 14px;color:var(--dark);font-size:13px;">'+L10('j_note')+'</div>'
@@ -159,10 +209,12 @@ function joinForm(){
    +'<button class="big in" style="font-size:20px;padding:18px;" onclick="doJoin()">'+L10('j_btn')+'</button></div>';
 }
 function pinView(){
-  return '<div class="card" style="text-align:center;"><div style="font-size:30px;">🔒</div><div class="note" style="font-size:14px;color:var(--dark);">급여·계약서는 PIN을 입력해야 볼 수 있어요<br>(이 앱을 열 때 한 번만)</div>'
+  return '<div class="card" style="text-align:center;"><div style="font-size:30px;">🔒</div><div class="note" style="font-size:14px;color:var(--dark);">급여·계약서는 PIN으로 열어요<br>(이 폰에서 처음 한 번만)</div>'
    +'<input class="fin" id="pin-in" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4자리" style="text-align:center;margin-top:12px;"><button class="big in" style="font-size:18px;padding:14px;" onclick="doPin()">확인</button></div>';
 }
-function doPin(){ if(hsh(($('pin-in').value||'').trim())===prof.pin){unl=true;render();}else toast('PIN이 달라요'); }
+function remUnl(){ try{localStorage.setItem('pfs_unl',prof.pin||'');}catch(e){} }
+function doPin(){ if(hsh(($('pin-in').value||'').trim())===prof.pin){unl=true;remUnl();render();}else toast('PIN이 달라요'); }
+function lockNow(){ unl=false; try{localStorage.removeItem('pfs_unl');}catch(e){} tab='home'; render(); toast('🔒 잠갔어요. 급여·계약서는 PIN으로 열어요'); }
 
 
 /* ── 푸시 알림 (앱이 닫혀 있어도 폰에 알림) ── */
@@ -223,13 +275,13 @@ function pullReq(){
 var LANGS=[['ko','한국어','ko-KR'],['en','English','en-US'],['vi','Tiếng Việt','vi-VN'],['zh','中文','zh-CN'],['ne','नेपाली','ne-NP'],['uz',"O'zbek",'uz-UZ'],['th','ไทย','th-TH'],['km','ខ្មែរ','km-KH'],['id','Indonesia','id-ID'],['mn','Монгол','mn-MN'],['ru','Русский','ru-RU']];
 var I18={
  ko:{tab_home:'출퇴근',tab_sched:'스케줄',tab_pay:'급여',tab_contract:'계약서',tab_task:'지시',clockin:'출근하기',clockout:'퇴근하기',donetoday:'오늘 완료',task_today:'오늘의 지시',task_tomorrow:'📅 내일 미리 준비',task_alldone:'🎉 오늘 지시를 모두 끝냈어요!',task_none:'받은 지시가 아직 없어요.<br>사장님이 보내면 여기 표시돼요.',task_me:'나에게만',task_shift:'근무자 전달',done_w:'완료',orig:'원문',read:'읽어주기',novoice:'이 폰에는 이 언어 음성이 없어요',lang_l:'언어',
-   j_title:'직원 가입 👋',j_note:'처음 한 번만 입력하면 이 폰에서 계속 쓸 수 있어요. 주민번호는 받지 않아요.',ph_name:'이름 (실명)',ph_phone:'내 연락처',ph_bank:'급여 계좌 (은행 + 계좌번호)',ph_emg:'비상연락처 (가족 등)',ph_hope:'희망 근무 (예: 평일 오전, 주말 가능)',ph_pin:'내 PIN 4자리 (급여·계약서 열람용)',j_btn:'가입 신청'},
+   j_title:'직원 가입 👋',j_note:'이름·연락처·PIN만 넣으면 돼요. 처음 한 번만 입력하면 이 폰에서 계속 써요. 주민번호는 받지 않아요.',ph_name:'이름 (실명)',ph_phone:'내 연락처',ph_bank:'급여 계좌 (선택 · 은행 + 계좌번호)',ph_emg:'비상연락처 (선택)',ph_hope:'희망 근무 (선택 · 예: 평일 오전)',ph_pin:'내 PIN 4자리 (급여·계약서 열람용)',j_btn:'가입 신청'},
  en:{tab_home:'Clock',tab_sched:'Schedule',tab_pay:'Pay',tab_contract:'Contract',tab_task:'Tasks',clockin:'Clock in',clockout:'Clock out',donetoday:'Done today',task_today:"Today's tasks",task_tomorrow:'📅 Prepare for tomorrow',task_alldone:'🎉 All tasks done today!',task_none:'No tasks yet.<br>Your boss will send them here.',task_me:'Only for me',task_shift:'For the shift',done_w:'done',orig:'Original',read:'Read aloud',novoice:'No voice for this language on this phone',lang_l:'Language',
    j_title:'Join the team 👋',j_note:'Fill in once and keep using this phone. We do not ask for your ID number.',ph_name:'Full name',ph_phone:'Phone number',ph_bank:'Bank account for pay (bank + number)',ph_emg:'Emergency contact',ph_hope:'Preferred hours (e.g. weekday mornings)',ph_pin:'Your 4-digit PIN (to view pay & contract)',j_btn:'Request to join'},
  vi:{tab_home:'Chấm công',tab_sched:'Lịch làm',tab_pay:'Lương',tab_contract:'Hợp đồng',tab_task:'Việc',clockin:'Vào ca',clockout:'Tan ca',donetoday:'Xong hôm nay',task_today:'Việc hôm nay',task_tomorrow:'📅 Chuẩn bị cho ngày mai',task_alldone:'🎉 Đã xong hết việc hôm nay!',task_none:'Chưa có việc nào.<br>Chủ quán sẽ gửi vào đây.',task_me:'Chỉ dành cho tôi',task_shift:'Cho ca làm',done_w:'xong',orig:'Bản gốc',read:'Đọc to',novoice:'Điện thoại này chưa có giọng đọc ngôn ngữ này',lang_l:'Ngôn ngữ',
    j_title:'Đăng ký nhân viên 👋',j_note:'Chỉ cần nhập một lần, dùng mãi trên điện thoại này. Chúng tôi không hỏi số CCCD.',ph_name:'Họ và tên',ph_phone:'Số điện thoại',ph_bank:'Tài khoản nhận lương (ngân hàng + số)',ph_emg:'Liên hệ khẩn cấp',ph_hope:'Giờ muốn làm (vd: sáng ngày thường)',ph_pin:'Mã PIN 4 số (xem lương & hợp đồng)',j_btn:'Gửi đăng ký'},
- zh:{tab_home:'打卡',tab_sched:'排班',tab_pay:'工资',tab_contract:'合同',tab_task:'任务',clockin:'上班打卡',clockout:'下班打卡',donetoday:'今天已完成',task_today:'今日任务',task_tomorrow:'📅 明天的准备',task_alldone:'🎉 今天的任务全部完成！',task_none:'还没有任务。<br>老板发送后会显示在这里。',task_me:'仅限我',task_shift:'当班人员',done_w:'完成',orig:'原文',read:'朗读',novoice:'这部手机没有该语言的语音',lang_l:'语言',
-   j_title:'员工注册 👋',j_note:'只需填写一次，之后一直在这部手机上使用。我们不收集身份证号。',ph_name:'姓名',ph_phone:'手机号',ph_bank:'工资账户（银行+账号）',ph_emg:'紧急联系人',ph_hope:'希望上班时间（如：工作日上午）',ph_pin:'4位PIN码（查看工资和合同用）',j_btn:'提交申请'}
+ zh:{tab_home:'打卡',tab_sched:'排班',tab_pay:'工资',tab_contract:'合同',tab_task:'任务',clockin:'上班打卡',clockout:'下班打卡',donetoday:'今天已完成',task_today:'今日任务',task_tomorrow:'📅 明天的准备',task_alldone:'🎉 今天的任务全部完成!',task_none:'还没有任务。<br>老板发送后会显示在这里。',task_me:'仅限我',task_shift:'当班人员',done_w:'完成',orig:'原文',read:'朗读',novoice:'这部手机没有该语言的语音',lang_l:'语言',
+   j_title:'员工注册 👋',j_note:'只需填写一次,之后一直在这部手机上使用。我们不收集身份证号。',ph_name:'姓名',ph_phone:'手机号',ph_bank:'工资账户(银行+账号)',ph_emg:'紧急联系人',ph_hope:'希望上班时间(如:工作日上午)',ph_pin:'4位PIN码(查看工资和合同用)',j_btn:'提交申请'}
 };
 function lg(){return (prof&&prof.lang)||(inv&&inv.lang)||'ko';}
 function L10(k){var d=I18[lg()]||I18.en;return (d[k]!=null?d[k]:(I18.en[k]!=null?I18.en[k]:I18.ko[k]))||k;}
@@ -345,7 +397,7 @@ function saveName(){
   var n=$('nm-in').value.trim();if(!n){toast('이름을 입력하세요');return;}
   prof={name:n,owner:($('ow-in').value||'').trim(),biz:'',s:'',c:'',t:''};sv();setManifest();render();
 }
-function reset(){ if(confirm('이 폰의 이름과 기록을 지울까요?')){[PK,LK,AK].forEach(function(k){localStorage.removeItem(k);});prof=null;log={};me=null;ack=null;render();} }
+function reset(){ if(confirm('이 폰의 이름과 기록을 지울까요?')){[PK,LK,AK,'pfs_unl'].forEach(function(k){localStorage.removeItem(k);});prof=null;log={};me=null;ack=null;render();} }
 function go(t){tab=t;render();window.scrollTo(0,0);}
 function setCal(ym){calYm=ym;render();}
 
@@ -360,11 +412,6 @@ function homeView(){
   var stat=a?(!r.in?'':(r.sent===(r.in+'|'+(r.out||''))?'<div class="note" style="text-align:center;color:#1A7A3C;margin:0 0 12px;">✅ 사장님께 전송됐어요</div>':'<div class="note" style="text-align:center;color:#D70015;margin:0 0 12px;">⚠️ 전송 대기 중 · 인터넷 연결되면 자동 재시도</div>')):'';
   var cal=me&&me.cal&&me.cal[k.slice(0,7)],td=cal&&cal[String(n.getDate())];
   var h='';
-  var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  if(!standalone){
-    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-    h+='<div class="ban">📲 홈 화면에 설치하면 앱처럼 바로 열려요.'+(dp?'<button class="sm p" onclick="install()">앱 설치하기</button>':(ios?'<div class="note">Safari 아래 공유 버튼 → "홈 화면에 추가"</div>':'<div class="note">크롬 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가". 카톡 안에서 열었다면 크롬/사파리로 열어주세요.</div>'))+'</div>';
-  }
   h+='<div class="card"><div class="clock" id="clk">'+nowT()+'</div><div class="dt">'+n.getFullYear()+'.'+(n.getMonth()+1)+'.'+n.getDate()+' ('+wk+')</div><div class="st">'+st+'</div>'
     +(td?'<div class="st" style="color:var(--acc);margin-top:-6px;">📅 오늘 근무 '+esc(td.t)+'</div>':(cal?'<div class="st" style="color:var(--sub);margin-top:-6px;">🌿 오늘은 휴무예요</div>':''))
     +'<button class="big '+cls+'" onclick="act()">'+txt+'</button>'+stat
@@ -435,6 +482,7 @@ function contractView(){
 }
 var TABS=[['home','⏱️','출퇴근'],['sched','🗓️','스케줄'],['pay','💰','급여'],['contract','📄','계약서'],['task','📣','지시']];
 function render(){
+  a2hsUpd();
   var el=$('app');
   if(!prof&&inv){ el.innerHTML=joinForm(); return; }
   if(!prof){
@@ -445,12 +493,12 @@ function render(){
   }
   var body=tab==='sched'?schedView()+reqCard():(tab==='pay'||tab==='contract')&&prof.pin&&!unl?pinView():tab==='pay'?payView():tab==='contract'?contractView():tab==='task'?taskView():pushCard()+homeView();
   var h='<div class="hd"><div class="biz">'+esc(prof.biz||(me&&me.biz&&me.biz.name)||'PARTFLOW')+'</div><div class="nm">'+esc(prof.name)+'님</div></div>'+body;
-  h+='<div class="note" style="text-align:center;margin-top:18px;">'+(auto()?'출근·퇴근하면 사장님 앱으로 자동 전송돼요.':'기록은 이 폰에 저장돼요. 보고 버튼을 눌러야 사장님께 전달돼요.')+'<br><a href="#" onclick="reset();return false;" style="color:var(--sub);">이름/기록 초기화</a></div>';
+  h+='<div class="note" style="text-align:center;margin-top:18px;">'+(auto()?'출근·퇴근하면 사장님 앱으로 자동 전송돼요.':'기록은 이 폰에 저장돼요. 보고 버튼을 눌러야 사장님께 전달돼요.')+'<br>'+(!isStandalone()?'<a href="#" onclick="a2hsShow(true);return false;" style="color:var(--acc);">📲 홈 화면에 추가하는 방법</a><br>':'')+(prof.pin&&unl?'<a href="#" onclick="lockNow();return false;" style="color:var(--sub);">🔒 잠그기 (같이 쓰는 폰일 때)</a> · ':'')+'<a href="#" onclick="reset();return false;" style="color:var(--sub);">이름/기록 초기화</a></div>';
   h+='<nav class="tabbar"><div class="in2">'+TABS.map(function(t){var bd=(t[0]==='task'&&undoneN())?'<i style="position:absolute;top:2px;right:calc(50% - 22px);background:#FF453A;color:#fff;font-style:normal;font-size:10px;font-weight:900;min-width:16px;height:16px;line-height:16px;border-radius:8px;">'+undoneN()+'</i>':'';return '<button style="position:relative" class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+bd+'<b>'+t[1]+'</b><span>'+L10('tab_'+t[0])+'</span></button>';}).join('')+'</div></nav>';
   el.innerHTML=h;
 }
 setInterval(function(){var c=$('clk');if(c)c.textContent=nowT();},15000);
-ld();ldT();ldR();fromUrl();setManifest();render();pushAll();sendJoin();pullMe();pullTasks();pullReq();sendJoin();
+ld();ldT();ldR();fromUrl();try{unl=!!(prof&&prof.pin&&localStorage.getItem('pfs_unl')===prof.pin);}catch(e){}iosCarry();setManifest();render();setTimeout(function(){a2hsShow();},500);pushAll();sendJoin();pullMe();pullTasks();pullReq();sendJoin();
 setInterval(function(){if(!document.hidden){pushAll();sendJoin();pullMe();pullTasks();pullReq();putLang();}},30000);
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>

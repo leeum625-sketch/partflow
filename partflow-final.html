@@ -28,6 +28,12 @@ body{background:var(--bg);font-family:'Pretendard',sans-serif;color:var(--dark);
 .tb{flex:1;min-width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;padding:6px 4px;border-radius:12px;transition:.15s;font-family:'Pretendard',sans-serif;}
 .tb.on{background:rgba(10,132,255,.1);}
 .tb-icon{font-size:22px;}
+.tb{position:relative;}
+.tb-bd{position:absolute;top:2px;right:calc(50% - 22px);background:#FF453A;color:#fff;font-size:10px;font-weight:900;min-width:16px;height:16px;line-height:16px;border-radius:8px;text-align:center;padding:0 4px;}
+details.fold{margin:14px 0;}
+details.fold>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:800;color:var(--sub);padding:12px 4px;}
+details.fold>summary::-webkit-details-marker{display:none;}
+details.fold[open]>summary{color:var(--dark);}
 .tb-lbl{font-size:10px;font-weight:700;color:var(--sub);}
 .tb.on .tb-lbl{color:var(--acc);font-weight:800;}
 .page{display:none;max-width:640px;margin:0 auto;padding:14px 15px;}
@@ -278,27 +284,29 @@ textarea.fin:focus{border-color:var(--acc);}
       <div style="background:rgba(255,255,255,.16);border-radius:12px;padding:10px 4px;"><div style="font-size:11px;opacity:.85;">아직 안 옴</div><div style="font-size:22px;font-weight:900;" id="td-n3">0</div></div>
     </div>
   </div>
+  <div id="td-join"></div>
+  <div id="td-req"></div>
   <div class="sec-hd"><div class="sec-t">오늘 근무자</div></div>
   <div class="card-flush" id="td-list"></div>
   <div class="sec-hd"><div class="sec-t">오늘 근무 안 잡힌 직원 · 눌러서 바로 배정</div></div>
   <div class="card-flush" id="td-off"></div>
   <div class="sec-hd"><div class="sec-t">사장님 체크리스트</div></div>
-  <div id="td-join"></div>
-  <div id="td-req"></div>
   <div class="card-flush" id="td-todo"></div>
-  <div class="sec-hd"><div class="sec-t">직원 출퇴근 보고 가져오기</div></div>
+  <details class="fold"><summary>📥 문자·카톡 출퇴근 보고 붙여넣기</summary>
   <div class="card">
     <div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:10px;line-height:1.6;">직원이 문자·카톡으로 보낸 "출퇴근 보고"를 통째로 붙여넣고 [반영]을 누르면 출퇴근 기록에 들어가요. 직원 앱 링크는 <b>직원관리 탭</b>에서 보낼 수 있어요.</div>
     <textarea id="rep-in" style="width:100%;height:90px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:13px;font-family:inherit;outline:none;" placeholder="[김하나 출퇴근 보고]&#10;PF|2026-12-08|김하나|10:11|15:02"></textarea>
     <button class="btn btn-a" style="margin-top:10px;" onclick="importReports()">📥 반영하기</button>
   </div>
-  <div class="sec-hd"><div class="sec-t">직원 빠른 등록 (10초)</div></div>
+  </details>
+  <details class="fold"><summary>➕ 직원 직접 등록 (직원 앱 없이)</summary>
   <div class="card">
     <div class="field"><label>이름</label><input class="fin" id="q-name" placeholder="예) 김하나"></div>
     <div class="field"><label>연락처 (선택)</label><input class="fin" id="q-phone" type="tel" placeholder="010-0000-0000"></div>
-    <div class="field"><label>시급 (비우면 최저시급)</label><input class="fin" id="q-wage" type="number" placeholder="10030"></div>
+    <div class="field"><label>시급 (비우면 최저시급)</label><input class="fin" id="q-wage" type="number" inputmode="numeric" placeholder="비우면 최저시급 자동"></div>
     <button class="btn btn-a" onclick="quickAdd()">➕ 바로 등록</button>
   </div>
+  </details>
 </div>
 
 <div class="page" id="pg-partner">
@@ -523,7 +531,7 @@ textarea.fin:focus{border-color:var(--acc);}
       <div class="field"><label>근무 형태</label>
         <select class="fsel" id="d-type"><option>주 2~3회 파트타임</option><option>주 5일 풀타임</option><option>주말 단기알바</option><option>대타 가능자</option></select>
       </div>
-      <div class="field"><label>시급 (원)</label><input class="fin" id="d-wage" value="10030" type="number"></div>
+      <div class="field"><label>시급 (원)</label><input class="fin" id="d-wage" type="number" inputmode="numeric" placeholder="비우면 최저시급"></div>
       <div class="field"><label>위치</label><input class="fin" id="d-loc" placeholder="예: 광주 북구 용봉동"></div>
       <div class="field"><label>어필 한마디</label><input class="fin" id="d-appeal" placeholder="예: 깔끔한 공간, 좋은 팀워크"></div>
       <button class="btn btn-o" onclick="genDaangn()" style="margin-top:4px;">🥕 당근 공고 자동 생성</button>
@@ -579,7 +587,7 @@ textarea.fin:focus{border-color:var(--acc);}
     <details style="margin-top:12px;font-size:12px;color:var(--sub);font-weight:600;line-height:1.8;"><summary style="font-weight:800;color:var(--dark);cursor:pointer;">처음이라면: 3분 설정 방법</summary>
       1) firebase.google.com 접속 → 구글 로그인 → "프로젝트 만들기"(애널리틱스 끔)<br>
       2) 왼쪽 메뉴 "빌드 → Realtime Database" → "데이터베이스 만들기" → 위치 아무거나 → "테스트 모드로 시작"<br>
-      3) 화면 위쪽의 주소(https://…firebaseio.com)를 복사해 위 칸에 붙여넣고 [연결 저장·테스트]<br>
+      3) 화면 위쪽의 주소(https://...firebaseio.com)를 복사해 위 칸에 붙여넣고 [연결 저장·테스트]<br>
       4) <b>"규칙" 탭</b>에서 내용을 모두 지우고 아래로 바꾼 뒤 "게시". 직원이 다른 직원의 급여를 훔쳐보지 못하게 막고, 30일 만료도 없어져요.<br>
       <pre style="background:var(--bg);padding:10px;border-radius:10px;overflow-x:auto;font-size:11px;line-height:1.5;color:var(--dark);">{
  "rules": {
@@ -622,7 +630,7 @@ textarea.fin:focus{border-color:var(--acc);}
           <option>헤어디자이너</option><option>네일아티스트</option><option>필라테스강사</option><option>기타</option>
         </select>
       </div>
-      <div class="field"><label>시급 (원)</label><input class="fin" id="s-wage" type="number" placeholder="10030"></div>
+      <div class="field"><label>시급 (원)</label><input class="fin" id="s-wage" type="number" inputmode="numeric" placeholder="비우면 최저시급"></div>
       <div class="field"><label>입사일</label><input class="fin" id="s-start" type="date"></div>
       <div class="field"><label>청소 구역</label>
         <select class="fsel" id="s-clean">
@@ -652,7 +660,7 @@ textarea.fin:focus{border-color:var(--acc);}
     <div class="eval-res">
       <div class="er-row">
         <div><div class="er-lbl">총점</div><div class="er-val" id="er-score">0 / 60</div></div>
-        <div style="text-align:right;"><div class="er-lbl">확정 시급</div><div class="er-val" id="er-wage" style="color:var(--acc)">₩10,030</div></div>
+        <div style="text-align:right;"><div class="er-lbl">확정 시급</div><div class="er-val" id="er-wage" style="color:var(--acc)">₩–</div></div>
       </div>
       <div class="er-msg" id="er-msg"></div>
     </div>
@@ -696,7 +704,7 @@ textarea.fin:focus{border-color:var(--acc);}
         <option value="자유복장">자유복장</option>
       </select>
     </div>
-    <div class="field"><label>시급 (원)</label><input class="fin" id="e-wage" type="number" placeholder="10030"></div>
+    <div class="field"><label>시급 (원)</label><input class="fin" id="e-wage" type="number" inputmode="numeric" placeholder="비우면 최저시급"></div>
     <div class="field"><label>메모</label><input class="fin" id="e-memo" placeholder="특이사항 메모"></div>
     <div class="btn-row" style="margin-top:8px;">
       <button class="btn btn-out" style="flex:1" onclick="closeEdit()">취소</button>
@@ -762,22 +770,33 @@ textarea.fin:focus{border-color:var(--acc);}
 
 <div class="tabbar">
   <div class="tb-row">
-    <button class="tb on" onclick="showPg('today',this)"><div class="tb-icon">🏠</div><div class="tb-lbl">오늘</div></button>
-    <button class="tb" onclick="showPg('dash',this)"><div class="tb-icon">📊</div><div class="tb-lbl">대시보드</div></button>
+    <button class="tb on" id="tb-today" onclick="showPg('today',this)"><div class="tb-icon">🏠</div><div class="tb-lbl">오늘</div></button>
     <button class="tb" onclick="showPg('task',this)"><div class="tb-icon">📣</div><div class="tb-lbl">지시</div></button>
-    <button class="tb" onclick="showPg('partner',this)"><div class="tb-icon">👥</div><div class="tb-lbl">파트너</div></button>
     <button class="tb" onclick="showPg('schedule',this)"><div class="tb-icon">🗓️</div><div class="tb-lbl">스케줄</div></button>
     <button class="tb" onclick="showPg('settle',this)"><div class="tb-icon">💰</div><div class="tb-lbl">정산</div></button>
+    <button class="tb" onclick="showPg('staff',this)"><div class="tb-icon">👤</div><div class="tb-lbl">직원관리</div></button>
+    <button class="tb" onclick="showPg('partner',this)"><div class="tb-icon">👥</div><div class="tb-lbl">파트너</div></button>
     <button class="tb" onclick="showPg('att',this)"><div class="tb-icon">⏱️</div><div class="tb-lbl">출퇴근</div></button>
+    <button class="tb" onclick="showPg('dash',this)"><div class="tb-icon">📊</div><div class="tb-lbl">대시보드</div></button>
     <button class="tb" onclick="showPg('daangn',this)"><div class="tb-icon">🥕</div><div class="tb-lbl">당근</div></button>
     <button class="tb" onclick="showPg('recipe',this)"><div class="tb-icon">☕</div><div class="tb-lbl">레시피</div></button>
-    <button class="tb" onclick="showPg('staff',this)"><div class="tb-icon">👤</div><div class="tb-lbl">직원관리</div></button>
   </div>
 </div>
 
 <script>
 // ── 상수 ──
-const MIN_WAGE = 10030;
+/* ⚙️ 해마다 바뀌는 값은 여기 한 곳만 고치면 돼요 (매년 1·7월 점검) */
+const MIN_WAGE_BY_YEAR = {2026:10320, 2027:10700};  // 고용노동부 고시: 2026(2025-08-05), 2027(2026-08-05). 새 해 값은 여기에 한 줄 추가
+const CFG = {
+  year: (function(y){ var ks=Object.keys(MIN_WAGE_BY_YEAR).map(Number); return MIN_WAGE_BY_YEAR[y]?y:Math.max.apply(null,ks); })(new Date().getFullYear()),
+  minWage: 0,       // 아래에서 올해 값으로 채움
+  rateYear: 2026,   // 4대보험 요율 기준 연도 — 2027 요율이 나오면 rate와 함께 바꾸기
+  // 국민연금 · 건강 · 장기요양(건강보험료 대비) · 고용(근로자) · 고용(사업주, 150인 미만)
+  rate: {pen:.0475, hea:.03595, ltc:.1314, emp:.009, erEmp:.0115},
+  checked: '2026-12-11'
+};
+CFG.minWage = MIN_WAGE_BY_YEAR[CFG.year];
+const MIN_WAGE = CFG.minWage;
 const COLORS = ['#0A84FF','#30D158','#FF9F0A','#FF453A','#BF5AF2','#5AC8FA','#FF6F0F','#64D2FF'];
 const LABELS = ['','AM','PM','FL','구인'];
 const QS = [
@@ -1177,7 +1196,7 @@ function calcSettle(){
 }
 function isOn(id){ return $(id).classList.contains('on'); }
 /* 4대보험 요율 — 2026년 기준 (매년 1·7월 확인 필요) */
-var RATE={pen:.0475, hea:.03595, ltc:.1314, emp:.009, erEmp:.0115};
+var RATE=CFG.rate;
 function calcIns(gross,totalH){
   var o15=totalH>=15;
   var pen=o15&&isOn('t-pen')?Math.round(gross*RATE.pen):0;
@@ -1274,18 +1293,18 @@ function printContract(i){
   w.document.write('<div class="st">제2조 근로시간 및 휴게<\/div><table><tr><th>근로 형태<\/th><td>파트타임 (시간제 근로) — 스케줄 합의에 따름<\/td><\/tr><tr><th>주간 근무<\/th><td>'+totalH+'H (월 기준 · 변동 가능)<\/td><\/tr><tr><th>휴게시간<\/th><td>4시간 근무 시 30분, 8시간 근무 시 1시간 (근로기준법 제54조)<\/td><\/tr><tr><th>주휴일<\/th><td>'+weekly+'<\/td><\/tr><\/table>');
   w.document.write('<div class="st">제3조 임금<\/div>');
   w.document.write('<div class="wbox"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:13px;font-weight:700;">확정 시급<\/span><span style="font-size:18px;font-weight:900;color:#0A84FF;">₩'+p.wage.toLocaleString()+' 원<\/span><\/div>');
-  w.document.write('<div style="font-size:11px;color:#555;margin-top:4px;">'+(p.wage>=MIN_WAGE?'✅ 2026년 법정 최저시급(₩10,030) 이상 적용':'⚠️ 최저시급 미달 — 근로기준법 위반 가능')+'<\/div>');
+  w.document.write('<div style="font-size:11px;color:#555;margin-top:4px;">'+(p.wage>=MIN_WAGE?'✅ '+CFG.year+'년 법정 최저시급(₩'+MIN_WAGE.toLocaleString()+') 이상 적용':'⚠️ 최저시급 미달 — 근로기준법 위반 가능')+'<\/div>');
   w.document.write('<div style="font-size:11px;color:#555;margin-top:4px;">역량평가 점수: '+p.score+'점 / 60점<\/div><\/div>');
   w.document.write('<table><tr><th>기본 산정<\/th><td>시급 × 근무시간 (월별 스케줄 기준)<\/td><\/tr><tr><th>주휴수당<\/th><td>주 15시간 이상 시 자동 산정 (근로기준법 제55조)<\/td><\/tr><tr><th>지급 방법<\/th><td>근로자 지정 계좌 직접 지급 (근로기준법 제43조)<\/td><\/tr><tr><th>지급일<\/th><td>매월 10일 (익월 정산) — 공휴일이면 전일 지급<\/td><\/tr><tr><th>초과근무<\/th><td>법정근로시간 초과 시 통상임금의 50% 가산 (근로기준법 제56조)<\/td><\/tr><\/table>');
-  w.document.write('<div class="st">제4조 사회보험<\/div><table><tr><th>적용 현황<\/th><td>'+ins4+'<\/td><\/tr><tr><th>국민연금<\/th><td>근로자 4.5% / 사업주 4.5%<\/td><\/tr><tr><th>건강보험<\/th><td>근로자 3.595% / 사업주 3.595% (+장기요양 13.14%)<\/td><\/tr><tr><th>고용보험<\/th><td>근로자 0.9% / 사업주 1.05%~1.65%<\/td><\/tr><tr><th>산재보험<\/th><td>전액 사업주 부담<\/td><\/tr><\/table>');
+  w.document.write('<div class="st">제4조 사회보험<\/div><table><tr><th>적용 현황<\/th><td>'+ins4+'<\/td><\/tr><tr><th>국민연금<\/th><td>근로자 4.75% / 사업주 4.75%<\/td><\/tr><tr><th>건강보험<\/th><td>근로자 3.595% / 사업주 3.595% (+장기요양 13.14%)<\/td><\/tr><tr><th>고용보험<\/th><td>근로자 0.9% / 사업주 1.05%~1.65%<\/td><\/tr><tr><th>산재보험<\/th><td>전액 사업주 부담<\/td><\/tr><\/table>');
   w.document.write('<div class="st">제5조 계약기간<\/div><table><tr><th>계약 형태<\/th><td>기간의 정함이 없는 근로계약<\/td><\/tr><tr><th>계약 시작일<\/th><td>'+(p.startDate||today)+' 이후 실제 근무 개시일<\/td><\/tr><tr><th>해지 통보<\/th><td>일방 해지 시 30일 전 사전 통보 (근로기준법 제26조)<\/td><\/tr><\/table>');
   w.document.write('<div class="st">제6조 청소 및 위생관리 의무<\/div>');
   w.document.write('<table><tr><th>담당 구역<\/th><td>'+( p.clean||'별도 협의')+' — 근무 시작 전·후 담당구역 청소 필수<\/td><\/tr>');
-  w.document.write('<tr><th>청소 기준<\/th><td>① 바닥 청소(쓸기·걸레질) ② 테이블·의자 소독 ③ 쓰레기통 비우기 ④ 사용 집기 세척 및 제자리 정리<\/td><\/tr>');
+  w.document.write('<tr><th>청소 기준<\/th><td>1 바닥 청소(쓸기·걸레질) 2 테이블·의자 소독 3 쓰레기통 비우기 4 사용 집기 세척 및 제자리 정리<\/td><\/tr>');
   w.document.write('<tr><th>위생 의무<\/th><td>식품위생법에 따라 개인 위생 관리를 철저히 하며, 오염 발생 시 즉시 보고·조치한다.<\/td><\/tr><\/table>');
   w.document.write('<div class="st">제7조 복장 및 용모 규정<\/div>');
   w.document.write('<table><tr><th>복장 기준<\/th><td>'+(p.dress||'업장 기준에 따름')+'<\/td><\/tr>');
-  w.document.write('<tr><th>세부 규정<\/th><td>① 청결하고 단정한 복장 유지 ② 과도한 장신구·향수 사용 금지 ③ 머리카락 청결 유지 (장발 시 묶음) ④ 손톱 청결·짧게 유지 ⑤ 근무 중 슬리퍼·샌들 착용 금지<\/td><\/tr>');
+  w.document.write('<tr><th>세부 규정<\/th><td>1 청결하고 단정한 복장 유지 2 과도한 장신구·향수 사용 금지 3 머리카락 청결 유지 (장발 시 묶음) 4 손톱 청결·짧게 유지 5 근무 중 슬리퍼·샌들 착용 금지<\/td><\/tr>');
   w.document.write('<tr><th>유니폼<\/th><td>업장 지급 유니폼은 근무 중 항상 착용하며, 퇴사 시 반납한다. 훼손·분실 시 변상 책임이 있다.<\/td><\/tr><\/table>');
   w.document.write('<div class="st">제8조 기타 근로조건<\/div><div class="law"><ul><li>본 계약에 명시되지 않은 사항은 「근로기준법」 및 관련 법령을 따릅니다.<\/li><li>직장 내 괴롭힘·성희롱 예방에 관한 사항은 「근로기준법」 제76조의2에 따릅니다.<\/li><li>근무 중 음식물 무단 섭취, 개인 SNS 사용, 장시간 통화는 금지한다.<\/li><li>고객 응대 중 불친절 행위, 반말, 폭언은 징계 사유가 된다.<\/li><li>본 계약서는 2부 작성하여 사업주와 근로자가 각 1부씩 보관합니다.<\/li><\/ul><\/div>');
   w.document.write('<div class="date">'+today+'<\/div>');
@@ -1611,7 +1630,7 @@ function openEditP(i){
   $('e-role').value = p.role||'바리스타';
   $('e-clean').value = p.clean||'홀 전체';
   $('e-dress').value = p.dress||'유니폼 착용';
-  $('e-wage').value = p.wage||10030;
+  $('e-wage').value = p.wage||MIN_WAGE;
   $('e-memo').value = p.memo||'';
   $('edit-modal').classList.add('open');
 }
@@ -1625,8 +1644,8 @@ function saveEdit(){
   p.role = $('e-role').value;
   p.clean = $('e-clean').value;
   p.dress = $('e-dress').value;
-  var w = parseInt($('e-wage').value)||10030;
-  if(w < 10030 && !confirm('최저시급 이하입니다. 저장할까요?')) return;
+  var w = parseInt($('e-wage').value)||MIN_WAGE;
+  if(w < MIN_WAGE && !confirm('최저시급('+MIN_WAGE.toLocaleString()+'원) 이하입니다. 저장할까요?')) return;
   p.wage = w;
   p.memo = $('e-memo').value.trim();
   save(); renderAll(); closeEdit();
@@ -1819,7 +1838,7 @@ function renderStaff(){
 function addStaff(){
   var name = $('s-name').value.trim();
   if(!name){ toast('이름을 입력하세요'); return; }
-  var wage = parseInt($('s-wage').value)||10030;
+  var wage = parseInt($('s-wage').value)||MIN_WAGE;
   partners.push({
     name:name, phone:$('s-phone').value.trim(),
     kakao:'', kakaoType:'copy',
@@ -2001,14 +2020,14 @@ function aiFetch(url,init){
   if(aiProv(c)!=='openai') { var i2=JSON.parse(init.body); i2.model=aiModel(c); init.body=JSON.stringify(i2); return fetch(url,init); }
   var b=JSON.parse(init.body), msgs=[{role:'system',content:b.system||''}].concat(b.messages||[]);
   return fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+c.key},
-    body:JSON.stringify({model:aiModel(c),messages:msgs,max_completion_tokens:b.max_tokens||1500})})
+    body:JSON.stringify({model:aiModel(c),messages:msgs,max_completion_tokens:b.max_tokens||1024})})
   .then(function(r){ if(!r.ok) return r; return r.json().then(function(j){
     var t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
     return {ok:true,status:200,json:function(){return Promise.resolve({content:[{text:t}]});}}; }); });
 }
 function aiTest(){
   var c=aiCfg(); if(!c.key){ toast('먼저 키를 저장하세요'); return; }
-  toast('연결 테스트 중…');
+  toast('연결 테스트 중...');
   aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
     body:JSON.stringify({model:aiModel(c),max_tokens:20,system:'Reply with the single word OK.',messages:[{role:'user',content:'ping'}]})})
   .then(function(r){
@@ -2067,7 +2086,7 @@ function tkGen(useAI){
   if(tkBusy) return; var notes=$('tk-notes').value;
   if(!useAI){ tkDraft=tkTemplate(notes); renderTask(); toast('⚡ 기본 지시 생성'); return; }
   if(!aiCfg().key){ toast('먼저 AI 키를 저장하세요'); var d=$('ai-box'); if(d) d.open=true; return; }
-  tkBusy=true; var b=$('tk-ai-btn'); if(b){b.textContent='🤖 생성 중…'; b.disabled=true;}
+  tkBusy=true; var b=$('tk-ai-btn'); if(b){b.textContent='🤖 생성 중...'; b.disabled=true;}
   tkAI(notes).then(function(l){ tkDraft=l; toast('🤖 AI가 '+l.length+'개 만들었어요'); })
    .catch(function(e){ tkDraft=tkTemplate(notes); toast('AI 실패('+(e.message||'오류')+') → 기본 생성으로 대체'); })
    .then(function(){ tkBusy=false; renderTask(); });
@@ -2129,7 +2148,7 @@ function renderTask(){
    +'<details id="ai-box" style="margin-top:12px;"'+(c.key?'':' open')+'><summary style="font-size:12px;font-weight:800;color:var(--sub);cursor:pointer;">🔑 AI 설정 '+(c.key?'(저장됨)':'(키 필요)')+'</summary>'
    +'<div style="font-size:11px;color:var(--sub);line-height:1.6;margin:8px 0;font-weight:600;">AI 키는 <b>이 폰/PC에만</b> 저장되고, AI 호출 외에는 어디에도 전송되지 않아요. 키가 없어도 "기본 생성"은 쓸 수 있어요. OpenAI 키: platform.openai.com/api-keys</div>'
    +'<select class="fin" id="ai-prov"><option value="openai"'+(aiProv(c)==='openai'?' selected':'')+'>OpenAI (ChatGPT)</option><option value="anthropic"'+(aiProv(c)==='anthropic'?' selected':'')+'>Anthropic (Claude)</option></select>'
-   +'<input class="fin" id="ai-key" type="password" placeholder="sk-… (API 키)" value="'+tkE(c.key||'')+'" autocomplete="off"><input class="fin" id="ai-model" placeholder="모델 (비우면 기본: '+(aiProv(c)==='openai'?'gpt-4o-mini':'claude-sonnet-5-5')+')" value="'+tkE((c.model&&((aiProv(c)==='openai')===(c.model.indexOf('claude')!==0)))?c.model:'')+'">'
+   +'<input class="fin" id="ai-key" type="password" placeholder="sk-... (API 키)" value="'+tkE(c.key||'')+'" autocomplete="off"><input class="fin" id="ai-model" placeholder="모델 (비우면 기본: '+(aiProv(c)==='openai'?'gpt-4o-mini':'claude-sonnet-5-5')+')" value="'+tkE((c.model&&((aiProv(c)==='openai')===(c.model.indexOf('claude')!==0)))?c.model:'')+'">'
    +'<div class="btn-row"><button class="btn btn-out btn-sm" onclick="aiSave()">저장</button><button class="btn btn-a" onclick="aiTest()">🔌 연결 테스트</button></div></details></div>';
   if(tkDraft.length){
     h+='<div class="card"><div style="font-size:15px;font-weight:900;margin-bottom:8px;">초안 · 고치고 보내세요</div>';
@@ -2142,7 +2161,7 @@ function renderTask(){
        +'<input type="time" class="fin" style="width:92px;font-size:13px;padding:6px 0;" value="'+tkE(o.at)+'" onchange="tkSet('+i+',\'at\',this.value)">'
        +'<button class="chip" style="background:var(--bg);" onclick="tkStar('+i+')">'+(o.pri?'⭐':'☆')+'</button><button class="chip" style="background:var(--bg);" onclick="tkDel('+i+')">🗑</button></div></div>';
     });
-    h+='<div class="btn-row" style="margin-top:12px;"><button class="btn btn-out btn-sm" onclick="tkAdd()">＋ 추가</button><button class="btn btn-out btn-sm" onclick="tkCopy()">📋 카톡 복사</button><button class="btn btn-g" style="flex:1;" onclick="tkSend()">📣 직원에게 보내기</button></div></div>';
+    h+='<div class="btn-row" style="margin-top:12px;"><button class="btn btn-out btn-sm" onclick="tkAdd()">+ 추가</button><button class="btn btn-out btn-sm" onclick="tkCopy()">📋 카톡 복사</button><button class="btn btn-g" style="flex:1;" onclick="tkSend()">📣 직원에게 보내기</button></div></div>';
   }
   h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;">오늘 보낸 지시 · 완료 현황</div><button class="chip" style="background:var(--bg);" onclick="tkCopy()">📋</button></div><div id="tk-sent"></div>'
    +(sync.url?'':'<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:8px;">직원관리 탭에서 직원 연결을 하면 직원 앱으로 자동 전달되고 완료 체크도 받아요.</div>')+'</div>';
@@ -2158,41 +2177,72 @@ function inviteLink(){
   var base=location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/,'')+'partflow-staff.html';
   return base+'?j=1&o='+encodeURIComponent(biz.phone||'')+'&b='+encodeURIComponent(biz.name||'')+'&s='+encodeURIComponent(sync.url)+'&c='+sync.code;
 }
-function inviteMsg(){ return '['+(biz.name||'PARTFLOW')+'] 직원 앱 가입 링크예요.\n1) 링크를 크롬(안드로이드)/사파리(아이폰)로 열어요\n2) 이름·연락처·계좌를 직접 입력하고 가입해요 (처음 한 번만)\n3) "홈 화면에 추가"를 누르면 끝! 사장님이 승인하면 스케줄·급여·계약서를 볼 수 있어요.\n'+inviteLink(); }
+function inviteMsg(){ return '['+(biz.name||'PARTFLOW')+'] 직원 앱 가입 링크예요.\n1) 링크를 크롬(안드로이드)/사파리(아이폰)로 열면 "홈 화면에 추가" 안내가 떠요\n2) 안내대로 추가하고, 홈 화면 아이콘으로 열어요\n3) 이름·연락처·PIN을 넣고 가입하면 끝! 사장님이 승인하면 스케줄·급여·계약서를 볼 수 있어요.\n'+inviteLink(); }
 function inviteCopy(){ var t=inviteMsg(); if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){toast('📋 초대 링크 복사됨 — 카톡에 붙여넣기');},function(){prompt('복사하세요',t);}); else prompt('복사하세요',t); }
 function inviteShare(){ var t=inviteMsg(); if(navigator.share) navigator.share({text:t}).catch(function(){}); else inviteCopy(); }
 function pullJoin(){
   if(!sync.url) return;
   fetch(dbPath('join')).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){ joinList=d||{}; renderJoin(); }).catch(function(){});
 }
+function pendKeys(){ return Object.keys(joinList).filter(function(k){return joinList[k]&&joinList[k].name;}); }
+function updTodayBadge(){
+  var b=$('tb-today'); if(!b) return;
+  var n=pendKeys().length+Object.keys(reqList||{}).filter(function(k){return reqList[k]&&reqList[k].name;}).length;
+  var i=b.querySelector('.tb-bd'); if(i) i.remove();
+  if(n){ i=document.createElement('i'); i.className='tb-bd'; i.style.fontStyle='normal'; i.textContent=n; b.appendChild(i); }
+}
 function renderJoin(){
   var el=$('td-join'); if(!el) return;
-  if(!sync.url){ el.innerHTML=''; return; }
-  var h='<div class="card" style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-size:15px;font-weight:900;">👋 직원 초대</div><div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;">링크 하나로 끝 · 직원이 정보를 직접 입력해요</div></div>'
-   +'<div style="display:flex;gap:6px;"><button class="chip" style="background:var(--bg);" onclick="inviteCopy()">📋 복사</button><button class="chip" style="background:var(--acc);color:#fff;" onclick="inviteShare()">보내기</button></div></div>'
-   +((pushOK()&&!localStorage.getItem('pf4_push'))?'<button class="btn btn-out btn-sm" style="width:100%;margin-top:10px;" onclick="pushOwnerOn()">🔔 새 신청·알림 폰으로 받기 (켜기)</button>':'');
-  var ks=Object.keys(joinList).filter(function(k){return joinList[k]&&joinList[k].name;});
-  ks.forEach(function(k){
-    var j=joinList[k];
-    h+='<div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,159,10,.1);"><div style="font-size:13px;font-weight:900;color:#B26A00;">🆕 가입 신청 · 승인 대기</div>'
-     +'<div style="font-size:15px;font-weight:800;margin:4px 0;">'+tkE(j.name)+' <span style="font-weight:600;color:var(--sub);font-size:12px;">'+tkE(j.phone||'')+'</span></div>'
-     +(j.hope?'<div style="font-size:12px;color:var(--sub);font-weight:600;">희망: '+tkE(j.hope)+'</div>':'')
-     +'<div style="display:flex;gap:8px;margin-top:8px;"><input class="fin" id="jw-'+k+'" type="number" inputmode="numeric" placeholder="시급 (최저 '+fmt(MIN_WAGE)+')" value="'+MIN_WAGE+'" style="margin:0;font-size:14px;"><input class="fin" id="jr-'+k+'" value="바리스타" style="margin:0;font-size:14px;"></div>'
-     +'<div class="btn-row" style="margin-top:10px;"><button class="btn btn-out btn-sm" onclick="rejectJoin(\''+k+'\')">거절</button><button class="btn btn-g" style="flex:1;padding:12px;" onclick="approveJoin(\''+k+'\')">✅ 승인하고 계약서 보내기</button></div></div>';
-  });
-  el.innerHTML=h+'</div>';
+  if(!sync.url){ el.innerHTML='<div class="card" style="margin-bottom:12px;"><div style="font-size:15px;font-weight:900;">👋 직원 초대</div><div style="font-size:12px;color:var(--sub);font-weight:600;margin:4px 0 10px;line-height:1.5;">직원 앱과 연결하면 직원이 링크 하나로 직접 가입하고, 사장님은 승인만 하면 돼요.</div><button class="btn btn-a" onclick="goTab(\'staff\')">직원 연결 켜기 (한 번만)</button></div>'; updTodayBadge(); return; }
+  var ks=pendKeys(), h='';
+  if(ks.length){
+    h+='<div class="card" style="margin-bottom:12px;border:2px solid #FF9F0A;"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:16px;font-weight:900;">🆕 승인할 직원 '+ks.length+'명</div>'
+     +(ks.length>1?'<button class="chip" style="background:var(--dark);color:#fff;" onclick="approveAll()">모두 승인</button>':'')+'</div>'
+     +'<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;">시급은 최저시급('+fmt(MIN_WAGE)+'원)으로 채워 뒀어요. 바꿀 때만 고치세요.</div>';
+    ks.forEach(function(k){
+      var j=joinList[k];
+      h+='<div style="margin-top:12px;padding-top:12px;border-top:.5px solid var(--line);">'
+       +'<div style="font-size:15px;font-weight:800;">'+tkE(j.name)+' <span style="font-weight:600;color:var(--sub);font-size:12px;">'+tkE(j.phone||'')+'</span></div>'
+       +(j.hope?'<div style="font-size:12px;color:var(--sub);font-weight:600;">희망: '+tkE(j.hope)+'</div>':'')
+       +'<div style="display:flex;gap:8px;margin-top:8px;"><input class="fin" id="jw-'+k+'" type="number" inputmode="numeric" value="'+MIN_WAGE+'" style="margin:0;font-size:14px;" aria-label="시급"><input class="fin" id="jr-'+k+'" value="바리스타" style="margin:0;font-size:14px;" aria-label="역할"></div>'
+       +'<div class="btn-row" style="margin-top:10px;"><button class="btn btn-out btn-sm" onclick="rejectJoin(\''+k+'\')">거절</button><button class="btn btn-g" style="flex:1;padding:12px;" onclick="approveJoin(\''+k+'\')">✅ 승인</button></div></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="card" style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-size:15px;font-weight:900;">👋 직원 초대</div><div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;">링크나 QR 하나로 끝 · 직원이 직접 입력해요</div></div>'
+   +'<div style="display:flex;gap:6px;"><button class="chip" style="background:var(--bg);" onclick="inviteQR()">QR</button><button class="chip" style="background:var(--acc);color:#fff;" onclick="inviteShare()">보내기</button></div></div>'
+   +((pushOK()&&!localStorage.getItem('pf4_push'))?'<button class="btn btn-out btn-sm" style="width:100%;margin-top:10px;" onclick="pushOwnerOn()">🔔 새 신청을 폰 알림으로 받기</button>':'')+'</div>';
+  el.innerHTML=h; updTodayBadge();
 }
-function approveJoin(k){
-  var j=joinList[k]; if(!j) return;
-  var w=parseInt($('jw-'+k).value)||0; if(w<MIN_WAGE){ toast('최저시급('+fmt(MIN_WAGE)+'원) 이상 입력하세요'); return; }
-  if(partners.some(function(q){return q.name===j.name;})){ toast('같은 이름의 직원이 이미 있어요 — 거절 후 이름을 구분해 다시 가입시키세요'); return; }
+function inviteQR(){
+  var url=inviteLink(), old=$('sq-screen'); if(old) old.remove();
+  var d=document.createElement('div'); d.id='sq-screen';
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  d.onclick=function(){d.remove();};
+  d.innerHTML='<div style="background:#fff;border-radius:22px;padding:24px;text-align:center;max-width:320px;"><div style="font-size:18px;font-weight:900;margin-bottom:4px;">직원 가입 QR</div><div style="font-size:12px;color:#8E8E93;margin-bottom:14px;line-height:1.5;">직원 폰 카메라로 비추면 설치 안내와 가입 화면이 열려요.<br>가입하면 여기 오늘 탭에 승인 버튼이 떠요.</div><div id="sq-code" style="display:inline-block;"></div><div style="font-size:12px;color:#8E8E93;margin-top:12px;">아무 곳이나 누르면 닫혀요</div></div>';
+  document.body.appendChild(d);
+  try{ new QRCode($('sq-code'),{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M}); }
+  catch(e){ $('sq-code').innerHTML='<div style="font-size:11px;word-break:break-all;">'+tkE(url)+'</div>'; }
+}
+function approveAll(){
+  var ks=pendKeys(); if(!ks.length) return;
+  if(!confirm(ks.length+'명을 지금 적힌 시급·역할로 모두 승인할까요?')) return;
+  var ok=0; ks.forEach(function(k){ if(approveJoin(k,true)) ok++; });
+  renderJoin(); toast('✅ '+ok+'명 승인 · 직원 앱에 계약서가 갔어요');
+}
+function approveJoin(k,quiet){
+  var j=joinList[k]; if(!j) return false;
+  var w=parseInt($('jw-'+k).value)||0; if(w<MIN_WAGE){ toast(j.name+': 최저시급('+fmt(MIN_WAGE)+'원) 이상 입력하세요'); return false; }
+  if(partners.some(function(q){return q.name===j.name;})){ toast(j.name+': 같은 이름의 직원이 이미 있어요 — 거절 후 이름을 구분해 다시 가입시키세요'); return false; }
   var m={}; try{m=JSON.parse(localStorage.getItem('pf4_tok')||'{}');}catch(e){} m[j.name]=k; try{localStorage.setItem('pf4_tok',JSON.stringify(m));}catch(e){}
   partners.push({name:j.name,phone:j.phone||'',kakao:'',kakaoType:'copy',startDate:getTodayKey(),role:($('jr-'+k).value||'바리스타').trim(),
     color:COLORS[partners.length%COLORS.length],schedule:Array(32).fill(0),wage:w,score:0,evaluated:false,clean:'홀 전체',dress:'유니폼 착용',
     memo:'희망근무: '+(j.hope||'-'),bank:j.bank||'',emg:j.emg||''});
   save(); renderAll(); pushMe();
   fetch(dbPath('join/'+k),{method:'DELETE'}).catch(function(){});
-  pushStaff({toks:[k]}); delete joinList[k]; renderJoin(); toast('✅ '+j.name+' 승인 · 직원 앱에 계약서가 갔어요');
+  pushStaff({toks:[k]}); delete joinList[k];
+  if(!quiet){ renderJoin(); toast('✅ '+j.name+' 승인 · 직원 앱에 계약서가 갔어요'); }
+  return true;
 }
 function rejectJoin(k){
   if(!confirm('이 가입 신청을 거절할까요?')) return;
@@ -2232,7 +2282,7 @@ function tkToneRun(mode){
   if(tkDraft.length) src=tkDraft.map(function(o){return o.t;});
   else { src=String(($('tk-notes')||{}).value||'').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean); }
   if(!src.length){ toast('다듬을 문장이 없어요 (메모를 쓰거나 초안을 만드세요)'); return; }
-  if(tkBusy) return; tkBusy=true; toast('✨ 말투 다듬는 중…');
+  if(tkBusy) return; tkBusy=true; toast('✨ 말투 다듬는 중...');
   var sys='너는 소규모 매장 사장님의 말을 직원에게 전달하기 좋게 다듬는 비서다. 입력된 각 문장을 의미는 그대로 두고, 감정·비난·반말·짜증은 모두 제거해 '+(mode==='firm'?'정중하지만 분명하고 단호한':'부드럽고 정중한')+' 존댓말 한 문장 지시로 바꾼다. 가능하면 무엇을·언제까지 하는지 구체적으로 쓰되 없는 사실은 지어내지 않는다. 입력과 같은 개수·같은 순서의 JSON 문자열 배열만 출력한다.';
   aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
     body:JSON.stringify({model:c.model||'claude-sonnet-5-5',max_tokens:1500,system:sys,messages:[{role:'user',content:JSON.stringify(src)}]})})
@@ -2257,7 +2307,7 @@ function renderRoutines(){
   h+='<div style="margin-top:10px;"><input class="fin" id="rt-t" placeholder="반복 지시 (예: 오픈 전 화장실 청소 점검)" style="font-size:14px;margin-bottom:8px;">'
    +'<div style="display:flex;gap:8px;"><select class="fin" id="rt-to" style="font-size:13px;margin:0;"><option value="all">전체</option>'+partners.map(function(q){return '<option value="'+tkE(q.name)+'">'+tkE(q.name)+'</option>';}).join('')+'</select><input type="time" class="fin" id="rt-at" style="font-size:13px;margin:0;"></div>'
    +'<div style="display:flex;gap:5px;margin:10px 0;">'+ord.map(function(d){var on=rtDays.indexOf(d)>=0;return '<button class="chip" style="flex:1;padding:9px 0;'+(on?'background:var(--acc);color:#fff;':'background:var(--bg);')+'" onclick="rtDay('+d+')">'+D[d]+'</button>';}).join('')+'</div>'
-   +'<button class="btn btn-out btn-sm" style="width:100%;" onclick="rtAdd()">＋ 반복 지시 추가</button></div></div>';
+   +'<button class="btn btn-out btn-sm" style="width:100%;" onclick="rtAdd()">+ 반복 지시 추가</button></div></div>';
   return h;
 }
 
@@ -2294,8 +2344,9 @@ var RQT={off:'🏖 휴무 신청',swap:'🔄 근무 교대 요청',extra:'➕ �
 function renderReq(){
   var el=$('td-req'); if(!el)return;
   var ks=Object.keys(reqList).filter(function(k){return reqList[k]&&reqList[k].name;});
+  updTodayBadge();
   if(!ks.length){el.innerHTML='';return;}
-  var h='<div class="card" style="margin-bottom:12px;"><div style="font-size:15px;font-weight:900;margin-bottom:6px;">📝 직원 신청 '+ks.length+'건</div>';
+  var h='<div class="card" style="margin-bottom:12px;border:2px solid #FF9F0A;"><div style="font-size:16px;font-weight:900;margin-bottom:6px;">📝 답할 직원 신청 '+ks.length+'건</div>';
   ks.forEach(function(k){var q=reqList[k];
     h+='<div style="padding:10px 0;border-top:.5px solid var(--line);"><div style="font-size:14px;font-weight:800;">'+tkE(q.name)+' · '+tkE(RQT[q.type]||q.type)+'</div>'
      +'<div style="font-size:12px;color:var(--sub);font-weight:600;margin:2px 0 8px;">'+tkE(q.date)+(q.note?' · '+tkE(q.note):'')+'</div>'
@@ -2318,7 +2369,7 @@ function answerReq(k,ok){
 function renderWeekly(){
   var el=$('tk-week'); if(!el)return;
   if(!sync.url){el.innerHTML='<div style="font-size:12px;color:var(--sub);font-weight:600;">직원 연결 후 지난 7일 지시 완료율을 볼 수 있어요.</div>';return;}
-  el.innerHTML='<div style="font-size:12px;color:var(--sub);font-weight:600;">불러오는 중…</div>';
+  el.innerHTML='<div style="font-size:12px;color:var(--sub);font-weight:600;">불러오는 중...</div>';
   var days=[],n=new Date(); for(var i=6;i>=0;i--){var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i);days.push(d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()));}
   var all=tkLoad();
   Promise.all(days.map(function(dk){return fetch(dbPath('done/'+dk)).then(function(r){return r.json();}).catch(function(){return null;});})).then(function(res){
@@ -2365,11 +2416,11 @@ function vStart(){
   if(!vSup()){ vManual('이 브라우저는 음성 인식이 안 돼요. 키보드의 🎤(받아쓰기)로 말하거나 글로 적어 주세요.'); return; }
   try{
     vr=new (vSup())(); vr.lang='ko-KR'; vr.interimResults=true; vr.continuous=false;
-    vr.onresult=function(e){ var t=''; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; vTxt=t; var el=$('v-live'); if(el) el.textContent=t||'…'; };
+    vr.onresult=function(e){ var t=''; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; vTxt=t; var el=$('v-live'); if(el) el.textContent=t||'...'; };
     vr.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed') vManual('마이크 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 글로 적어 주세요.'); else if(e.error==='no-speech') vManual('말소리가 들리지 않았어요. 다시 눌러 말하거나 글로 적어 주세요.'); };
     vr.onend=function(){ if($('vsheet').classList.contains('on')&&!vBusy&&!vPlan){ if(vTxt.trim()) vProcess(vTxt.trim()); } };
-    vShow('<div style="text-align:center;"><div style="font-size:15px;font-weight:900;">듣고 있어요… 말씀하세요</div><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
-      +'<div id="v-live" style="min-height:44px;font-size:16px;font-weight:700;line-height:1.5;color:var(--dark,#111);">…</div>'
+    vShow('<div style="text-align:center;"><div style="font-size:15px;font-weight:900;">듣고 있어요... 말씀하세요</div><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+      +'<div id="v-live" style="min-height:44px;font-size:16px;font-weight:700;line-height:1.5;color:var(--dark,#111);">...</div>'
       +'<div style="font-size:11px;color:var(--sub,#888);font-weight:600;margin:6px 0 14px;">예) "내일 단체손님 12명 와, 근무자들한테 준비할 거 전달해"</div>'
       +'<div style="display:flex;gap:8px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button><button class="btn btn-a" style="flex:2;padding:13px;" onclick="vDone()">말 끝났어요</button></div></div>');
     vr.start();
@@ -2393,7 +2444,7 @@ function vFallback(txt){
 function vProcess(txt){
   if(!txt){toast('내용이 없어요');return;}
   vBusy=true; vTxt=txt;
-  vShow('<div style="text-align:center;padding:18px 0;"><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:15px;font-weight:900;">지시로 정리하는 중…</div><div style="font-size:13px;color:var(--sub,#888);font-weight:600;margin-top:6px;">"'+tkE(txt)+'"</div></div>');
+  vShow('<div style="text-align:center;padding:18px 0;"><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:15px;font-weight:900;">지시로 정리하는 중...</div><div style="font-size:13px;color:var(--sub,#888);font-weight:600;margin-top:6px;">"'+tkE(txt)+'"</div></div>');
   var c=aiCfg();
   var run=c.key?vAI(txt,c).catch(function(){ toast('AI 정리 실패 → 말씀하신 그대로 지시로 만들어요'); return vFallback(txt); }):Promise.resolve(vFallback(txt));
   run.then(function(plan){ vBusy=false; vPlan=vResolve(plan); vConfirm(); });
@@ -2490,7 +2541,7 @@ function dbPath(path){ return sync.url.replace(/\/+$/,'')+'/pf/'+sync.code+'/'+p
 function safeKey(n){ return String(n).replace(/[.$#\[\]\/]/g,'_'); }
 function syncSave(){
   var u=($('sync-url').value||'').trim().replace(/\/+$/,'');
-  if(!/^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){ toast('주소 형식이 달라요 (https://…firebaseio.com)'); return; }
+  if(!/^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){ toast('주소 형식이 달라요 (https://...firebaseio.com)'); return; }
   var code='7x4krqgrszxr'; /* 가게 고정 팀 코드: 기기·브라우저가 달라도 같은 데이터를 보도록 항상 동일 코드 사용 */
   sync={url:u,code:code};
   fetch(dbPath('ping'),{method:'PUT',body:JSON.stringify(Date.now())}).then(function(r){
