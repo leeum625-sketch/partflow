@@ -584,6 +584,7 @@ textarea.fin:focus{border-color:var(--acc);}
     <div id="sync-status" style="font-size:13px;font-weight:800;margin-bottom:10px;"></div>
     <div class="field"><label>Firebase 데이터베이스 주소</label><input class="fin" id="sync-url" placeholder="https://내프로젝트-default-rtdb.firebaseio.com" oninput="" ></div>
     <div class="btn-row"><button class="btn btn-a btn-sm" style="flex:1" onclick="syncSave()">연결 저장·테스트</button><button class="btn btn-out btn-sm" style="flex:1" onclick="syncOff()">연결 끊기</button></div>
+    <div id="nag-info" style="font-size:12px;color:var(--sub);font-weight:600;line-height:1.7;margin-top:12px;"></div>
     <details style="margin-top:12px;font-size:12px;color:var(--sub);font-weight:600;line-height:1.8;"><summary style="font-weight:800;color:var(--dark);cursor:pointer;">처음이라면: 3분 설정 방법</summary>
       1) firebase.google.com 접속 → 구글 로그인 → "프로젝트 만들기"(애널리틱스 끔)<br>
       2) 왼쪽 메뉴 "빌드 → Realtime Database" → "데이터베이스 만들기" → 위치 아무거나 → "테스트 모드로 시작"<br>
@@ -602,13 +603,17 @@ textarea.fin:focus{border-color:var(--acc);}
    "push":  {".read": true, ".write": true},
    "tasks": {".read": true, ".write": true},
    "done":  {".read": true, ".write": true},
+   "seen":  {".read": true, ".write": true},
    "me": { "$k": {".read": true, ".write": true} }
-  } }
+  } },
+  "bk": { "$id": {".read": true, ".write": true} }
  }
 }</pre>
+      <div style="color:#B26A00;font-weight:700;">2026-12-16: 지시 '읽음' 표시용 "seen" 줄과 자동 백업용 "bk" 줄이 새로 들어갔어요. 예전에 규칙을 넣었다면 이 내용으로 다시 게시해 주세요.</div>
       5) 직원관리 탭에서 직원 앱 링크를 <b>다시</b> 보내세요. 링크마다 그 직원 전용 비밀코드가 들어 있어요.
     </details>
   </div>
+  <div class="card" id="bk-card"></div>
   <div class="stats">
     <div class="stat"><div class="stat-lbl">총 직원</div><div class="stat-val" style="color:var(--acc)" id="st-cnt">0명</div></div>
     <div class="stat"><div class="stat-lbl">평균 시급</div><div class="stat-val" style="color:var(--green)" id="st-avg">₩0</div></div>
@@ -679,6 +684,7 @@ textarea.fin:focus{border-color:var(--acc);}
     <div class="mt" id="edit-title">직원 정보 수정</div>
     <div class="field"><label>이름</label><input class="fin" id="e-name" placeholder="홍길동"></div>
     <div class="field"><label>연락처</label><input class="fin" id="e-phone" placeholder="010-0000-0000"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:-4px 0 12px;"><input type="checkbox" id="e-alim" style="width:18px;height:18px;"> 💬 안 읽은 지시는 알림톡(안 되면 문자)으로도 받기</label>
     <div class="field"><label>직무</label>
       <select class="fsel" id="e-role">
         <option>바리스타</option><option>홀서빙</option><option>주방보조</option>
@@ -1627,6 +1633,7 @@ function openEditP(i){
   $('edit-title').textContent = p.name + ' 정보 수정';
   $('e-name').value = p.name||'';
   $('e-phone').value = p.phone||'';
+  if($('e-alim')) $('e-alim').checked = p.alim!==false;
   $('e-role').value = p.role||'바리스타';
   $('e-clean').value = p.clean||'홀 전체';
   $('e-dress').value = p.dress||'유니폼 착용';
@@ -1641,6 +1648,7 @@ function saveEdit(){
   if(!name){ toast('이름을 입력하세요'); return; }
   p.name = name;
   p.phone = $('e-phone').value.trim();
+  if($('e-alim')) p.alim = $('e-alim').checked;
   p.role = $('e-role').value;
   p.clean = $('e-clean').value;
   p.dress = $('e-dress').value;
@@ -2100,10 +2108,14 @@ function tkSend(){
   rtToday().forEach(function(r){ if(!L.some(function(x){return x.id===r.id;})) L.push({id:r.id,t:r.t,to:r.to,at:r.at,pri:r.pri}); });
   ((tkLoad()[tkDate()]||{}).list||[]).forEach(function(o){ if(/^v/.test(o.id)&&!L.some(function(x){return x.id===o.id;})) L.push(o); });
   if(!L.length){ toast('보낼 지시가 없어요'); return; }
-  var all=tkLoad(), dk=tkDate(); all[dk]={list:L,ts:Date.now()}; tkSaveAll(all);
+  var now=Date.now(), lid='L'+now.toString(36), sent=tkDraft.filter(function(o){return o.on&&o.t.trim();});
+  L.forEach(function(o){ if(!o.ts||sent.some(function(x){return x.id===o.id;})) o.ts=now; });
+  var all=tkLoad(), dk=tkDate(); all[dk]={list:L,ts:now}; tkSaveAll(all);
+  if(sent.length) tlAdd({id:lid,ts:now,dk:dk,src:'manual',said:String(($('tk-notes')||{}).value||'').trim().slice(0,1000),sum:'',st:sync.url?'wait':'local',
+    items:sent.map(function(o){return {id:o.id,t:o.t.trim(),to:o.to,lab:tkLab(o),at:o.at,pri:o.pri};})});
   if(sync.url){
     trPut(dk,L)
-     .then(function(r){ if(!r.ok) throw 0; toast('📣 직원 앱으로 전송했어요'); var tg=L.some(function(o){return o.to==='all';})?'all':{names:L.map(function(o){return o.to;})}; pushStaff(tg); }).catch(function(){ toast('⚠️ 전송 실패 — 연결을 확인하세요 (카톡 복사로 보낼 수 있어요)'); });
+     .then(function(r){ if(!r.ok) throw 0; toast('📣 직원 앱으로 전송했어요'); tlSet(lid,'st','ok'); var tg=L.some(function(o){return o.to==='all';})?'all':{names:L.map(function(o){return o.to;})}; pushStaff(tg,{k:'task'}); nagQueue(dk,L.filter(function(o){return o.ts===now;}),now); }).catch(function(){ tlSet(lid,'st','fail'); toast('⚠️ 전송 실패 — 연결을 확인하세요 (카톡 복사로 보낼 수 있어요)'); });
   } else toast('저장됨 · 직원 연결이 없어 카톡 복사로 보내세요');
   tkDraft=[]; renderTask(); pullDone();
 }
@@ -2118,23 +2130,28 @@ function tkCopy(){
 }
 function pullDone(){
   if(!sync.url) return;
-  var dk=tkDate();
-  fetch(dbPath('done/'+dk)).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-    tkDone=d||{}; var p=$('pg-task'); if(p&&p.classList.contains('on')) renderTaskSent();
-  }).catch(function(){});
+  var dk=tkDate(), nk=vAdd(dk,1);
+  [dk,nk].forEach(function(k){ delete tlCache[k];
+    tkStat(k).then(function(o){ if(k===dk) tkDone=o.done; var p=$('pg-task'); if(p&&p.classList.contains('on')) renderTaskSent(); });
+  });
 }
 function renderTaskSent(){
   var el=$('tk-sent'); if(!el) return;
-  var cur=(tkLoad()[tkDate()]||{}).list||[];
-  if(!cur.length){ el.innerHTML='<div class="empty"><div class="et">오늘 보낸 지시가 아직 없어요</div></div>'; return; }
-  var sh=tkTodayShifts().map(function(x){return x.name;});
-  var h='';
-  cur.forEach(function(o){
-    var d=tkDone[o.id]||{}, tgt=o.to==='all'?sh:(Array.isArray(o.to)?o.to:[o.to]), ok=0, rows='';
-    tgt.forEach(function(nm){ var t=d[safeKey(nm)]; if(t) ok++; rows+='<span style="display:inline-block;margin:3px 5px 0 0;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800;'+(t?'background:rgba(48,209,88,.15);color:#1A7A3C;':'background:var(--bg);color:var(--sub);')+'">'+(t?'✔ ':'')+tkE(nm)+(t?' '+tkE(t):'')+'</span>'; });
-    h+='<div style="padding:11px 0;border-bottom:.5px solid var(--line);"><div style="font-size:14px;font-weight:700;line-height:1.5;">'+(o.pri?'⭐ ':'')+(o.at?'<span style="color:var(--sub);">'+tkE(o.at)+'</span> ':'')+tkE(o.t)+'</div>'
-      +'<div>'+rows+'</div>'+(tgt.length?'<div style="font-size:11px;color:var(--sub);font-weight:700;margin-top:3px;">'+ok+'/'+tgt.length+' 완료</div>':'')+'</div>';
-  });
+  var all=tkLoad(), dk=tkDate(), nk=vAdd(dk,1), cur=(all[dk]||{}).list||[], nxt=(all[nk]||{}).list||[];
+  if(!cur.length&&!nxt.length){ el.innerHTML='<div class="empty"><div class="et">오늘 보낸 지시가 아직 없어요</div></div>'; return; }
+  function block(list,k,allNames){
+    var st=tlCache[k]||{done:k===dk?tkDone:{},seen:{}}, h='';
+    list.forEach(function(o){
+      var c=tkChips(o,st,allNames,0);
+      h+='<div style="padding:11px 0;border-bottom:.5px solid var(--line);"><div style="font-size:14px;font-weight:700;line-height:1.5;">'+(o.pri?'⭐ ':'')+(o.at?'<span style="color:var(--sub);">'+tkE(o.at)+'</span> ':'')+tkE(o.t)+'</div>'
+        +'<div style="font-size:11px;color:var(--sub);font-weight:700;">→ '+tkE(tkLab(o))+'</div>'
+        +'<div>'+c.rows+'</div>'+(c.n?'<div style="font-size:11px;color:var(--sub);font-weight:700;margin-top:3px;">읽음 '+c.rd+'/'+c.n+' · 완료 '+c.ok+'/'+c.n+'</div>':'')+'</div>';
+    });
+    return h;
+  }
+  var h=cur.length?block(cur,dk,tkTodayShifts().map(function(x){return x.name;})):'<div style="font-size:12px;color:var(--sub);font-weight:600;padding:8px 0;">오늘 보낸 지시는 아직 없어요.</div>';
+  if(nxt.length) h+='<div style="font-size:13px;font-weight:900;margin-top:14px;">📅 내일('+vDayLabel(nk)+') 미리 보낸 지시</div>'+block(nxt,nk,vWork(nk)||partners.map(function(p){return p.name;}));
+  h+='<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:8px;">✔ 완료 · 👀 읽음 · 회색은 아직 안 읽음 · 🔔 10분 안에 안 읽으면 한 번 더 알려요</div>';
   el.innerHTML=h;
 }
 function renderTask(){
@@ -2150,6 +2167,7 @@ function renderTask(){
    +'<select class="fin" id="ai-prov"><option value="openai"'+(aiProv(c)==='openai'?' selected':'')+'>OpenAI (ChatGPT)</option><option value="anthropic"'+(aiProv(c)==='anthropic'?' selected':'')+'>Anthropic (Claude)</option></select>'
    +'<input class="fin" id="ai-key" type="password" placeholder="sk-... (API 키)" value="'+tkE(c.key||'')+'" autocomplete="off"><input class="fin" id="ai-model" placeholder="모델 (비우면 기본: '+(aiProv(c)==='openai'?'gpt-4o-mini':'claude-sonnet-5-5')+')" value="'+tkE((c.model&&((aiProv(c)==='openai')===(c.model.indexOf('claude')!==0)))?c.model:'')+'">'
    +'<div class="btn-row"><button class="btn btn-out btn-sm" onclick="aiSave()">저장</button><button class="btn btn-a" onclick="aiTest()">🔌 연결 테스트</button></div></details></div>';
+  h+='<div class="card"><div id="tk-wx"></div></div>';
   if(tkDraft.length){
     h+='<div class="card"><div style="font-size:15px;font-weight:900;margin-bottom:8px;">초안 · 고치고 보내세요</div>';
     tkDraft.forEach(function(o,i){
@@ -2165,9 +2183,11 @@ function renderTask(){
   }
   h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;">오늘 보낸 지시 · 완료 현황</div><button class="chip" style="background:var(--bg);" onclick="tkCopy()">📋</button></div><div id="tk-sent"></div>'
    +(sync.url?'':'<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:8px;">직원관리 탭에서 직원 연결을 하면 직원 앱으로 자동 전달되고 완료 체크도 받아요.</div>')+'</div>';
+  h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;">🗂 지시 기록</div><button class="chip" style="background:var(--bg);" onclick="tlCache={};renderTaskLog()">새로고침</button></div>'
+   +'<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:2px;">내가 한 말, AI가 정리한 글, 받는 사람, 읽음·완료를 한눈에</div><div id="tk-log"></div></div>';
   h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:15px;font-weight:900;">📊 주간 리포트</div><button class="chip" style="background:var(--bg);" onclick="renderWeekly()">불러오기</button></div><div id="tk-week" style="margin-top:8px;font-size:12px;color:var(--sub);font-weight:600;">지난 7일 지시 완료율 · 직원별 성실도를 보여줘요</div></div>';
   h+=renderRoutines();
-  el.innerHTML=h; renderTaskSent(); pullDone();
+  el.innerHTML=h; renderTaskSent(); pullDone(); wxRender(); renderTaskLog();
 }
 
 
@@ -2186,8 +2206,9 @@ function pullJoin(){
 }
 function pendKeys(){ return Object.keys(joinList).filter(function(k){return joinList[k]&&joinList[k].name;}); }
 function updTodayBadge(){
-  var b=$('tb-today'); if(!b) return;
   var n=pendKeys().length+Object.keys(reqList||{}).filter(function(k){return reqList[k]&&reqList[k].name;}).length;
+  pfSeen(n);
+  var b=$('tb-today'); if(!b) return;
   var i=b.querySelector('.tb-bd'); if(i) i.remove();
   if(n){ i=document.createElement('i'); i.className='tb-bd'; i.style.fontStyle='normal'; i.textContent=n; b.appendChild(i); }
 }
@@ -2240,7 +2261,7 @@ function approveJoin(k,quiet){
     memo:'희망근무: '+(j.hope||'-'),bank:j.bank||'',emg:j.emg||''});
   save(); renderAll(); pushMe();
   fetch(dbPath('join/'+k),{method:'DELETE'}).catch(function(){});
-  pushStaff({toks:[k]}); delete joinList[k];
+  pushStaff({toks:[k]},{k:'ok'}); delete joinList[k];
   if(!quiet){ renderJoin(); toast('✅ '+j.name+' 승인 · 직원 앱에 계약서가 갔어요'); }
   return true;
 }
@@ -2313,18 +2334,45 @@ function renderRoutines(){
 
 
 /* ═══ 🔔 푸시 · 📝 신청 승인 · 📊 주간 리포트 ═══ */
+var pfSeenLast='';
+function pfSeen(keep){
+  if(document.hidden) return; keep=keep|0;
+  try{ if(keep>0&&navigator.setAppBadge) navigator.setAppBadge(keep).catch(function(){}); else if(navigator.clearAppBadge) navigator.clearAppBadge().catch(function(){}); }catch(e){}
+  if(!('serviceWorker' in navigator)) return;
+  var sig=keep+'|'+Math.floor(Date.now()/10000); if(sig===pfSeenLast) return; pfSeenLast=sig;
+  navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({pf:'seen',app:'o',keep:keep,url:location.href,lang:'ko'}); }).catch(function(){});
+}
+function pushRefresh(){ // 예전에 알림을 켠 폰: 다시 켜지 않아도 알림 내용용 키를 조용히 저장
+  if(!sync.url||!pushOK()||Notification.permission!=='granted'||!localStorage.getItem('pf4_push')) return;
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(sub){
+    if(!sub) return; var v=pushRec(sub); if(!v.keys||localStorage.getItem('pf4_pushk')===v.ep) return;
+    fetch(dbPath('push/owner'),{method:'PUT',body:JSON.stringify(v)}).then(function(r){ if(r.ok) try{localStorage.setItem('pf4_pushk',v.ep);}catch(e){} });
+  }).catch(function(){});
+}
+function pfGo(t){ if(t&&document.getElementById('tb-'+t)) goTab(t); }
+if('serviceWorker' in navigator&&navigator.serviceWorker.startMessages) try{navigator.serviceWorker.startMessages();}catch(e){}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ var m=e.data||{}; if(m.pf==='go') pfGo(m.tab); });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ pfSeenLast=''; updTodayBadge(); } });
+window.addEventListener('load',function(){
+  var h=location.hash.match(/^#pf=(\w+)/); if(h){ try{history.replaceState(null,'',location.pathname+location.search);}catch(e){} setTimeout(function(){pfGo(h[1]);},400); }
+  setTimeout(function(){ updTodayBadge(); pushRefresh(); },1500);
+});
 var VAPID_PUB='BGZg4nnL3DQUhEhz944b2cRUyELZN8yfAdFX7YgLuVkyiAvssWrwS0LCdVXQgAIqZqTjNs2Eowbr6CnYm9ScqiM', reqList={};
 function pushOK(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);}
 function u8(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
 function pushFn(){return location.origin+'/.netlify/functions/push';}
-function pushSend(eps){ if(!eps||!eps.length)return; fetch(pushFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoints:eps})}).catch(function(){}); }
-function pushStaff(who){
+function pushSend(subs,msg,gone){ if(!subs||!subs.length)return; fetch(pushFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({subs:subs,msg:msg||null})})
+  .then(function(r){return r.json();}).then(function(j){ if(gone&&j&&j.out) j.out.forEach(function(o,i){ if(o&&o.gone) gone(i); }); }).catch(function(){}); }
+function pushRec(sub){ var j={}; try{ j=sub.toJSON()||{}; }catch(e){} return {ep:sub.endpoint,keys:j.keys||null}; }
+function pushStaff(who,msg){
   if(!sync.url)return;
+  msg=msg||{k:'task'}; if(biz&&biz.name&&!msg.b) msg.b=biz.name;
   fetch(dbPath('push')).then(function(r){return r.json();}).then(function(d){
-    if(!d)return; var eps=[];
+    if(!d)return; var subs=[], ks=[];
     Object.keys(d).forEach(function(k){ if(k.indexOf('s_')!==0||!d[k]||!d[k].ep)return;
-      if(who==='all'||(who.names&&who.names.indexOf(d[k].name)>=0)||(who.toks&&who.toks.indexOf(k.slice(2))>=0))eps.push(d[k].ep); });
-    pushSend(eps);
+      if(who==='all'||(who.names&&who.names.indexOf(d[k].name)>=0)||(who.toks&&who.toks.indexOf(k.slice(2))>=0)){ subs.push({ep:d[k].ep,keys:d[k].keys||null}); ks.push(k); } });
+    // 폰에서 알림을 끄거나 앱을 지운 직원은 목록에서 정리
+    pushSend(subs,msg,function(i){ fetch(dbPath('push/'+ks[i]),{method:'DELETE'}).catch(function(){}); });
   }).catch(function(){});
 }
 function pushOwnerOn(){
@@ -2333,7 +2381,7 @@ function pushOwnerOn(){
   Notification.requestPermission().then(function(p){
     if(p!=='granted'){toast('알림이 거부됐어요 — 브라우저 설정에서 허용해 주세요');return;}
     return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});});})
-    .then(function(sub){ try{localStorage.setItem('pf4_push','1');}catch(e){} fetch(dbPath('push/owner'),{method:'PUT',body:JSON.stringify({ep:sub.endpoint})}); toast('🔔 사장님 알림이 켜졌어요'); renderJoin(); });
+    .then(function(sub){ var v=pushRec(sub); try{localStorage.setItem('pf4_push','1');localStorage.setItem('pf4_pushk',v.ep);}catch(e){} fetch(dbPath('push/owner'),{method:'PUT',body:JSON.stringify(v)}); toast('🔔 사장님 알림이 켜졌어요'); renderJoin(); });
   }).catch(function(){toast('알림 설정 실패 — 서비스워커/HTTPS 환경인지 확인하세요');});
 }
 function pullReq(){
@@ -2362,7 +2410,7 @@ function answerReq(k,ok){
   }
   fetch(dbPath('reqres/'+k),{method:'PUT',body:JSON.stringify({s:ok?'ok':'no',ts:Date.now()})}).catch(function(){});
   fetch(dbPath('req/'+k),{method:'DELETE'}).catch(function(){});
-  pushStaff({toks:[q.tok]});
+  pushStaff({toks:[q.tok]},{k:'res',s:ok?'ok':'no',t:q.type,d:q.date});
   delete reqList[k]; renderReq();
   toast(ok?(q.type==='off'?'✅ 승인 · 해당일 스케줄에서 뺐어요':'✅ 승인했어요 (스케줄은 직접 조정하세요)'):'거절했어요');
 }
@@ -2389,8 +2437,9 @@ function renderWeekly(){
 }
 
 
-/* ═══ 🎤 음성 지시 — 버튼 하나, 말하면 지시 완성 ═══ */
-var vr=null, vTxt='', vPlan=null, vBusy=false;
+/* ═══ 🎤 음성 지시 — "말 끝났어요"를 누를 때까지 듣고, 정리글을 보여 준 뒤 사장님이 눌러야 보내요 ═══ */
+var vr=null, vTxt='', vBase='', vPlan=null, vBusy=false, vOn=false, vT0=0, vTick=null, vRst=0, vSrc='voice', vEndCb=null;
+var vIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function vSup(){return window.SpeechRecognition||window.webkitSpeechRecognition;}
 function vAdd(k,n){var d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
 function vDayLabel(k){var t=tkDate(),w=['일','월','화','수','목','금','토'][new Date(k+'T00:00:00').getDay()],d=Math.round((new Date(k+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);
@@ -2407,31 +2456,67 @@ function vInit(){
    +'.vwave i:nth-child(2){animation-delay:.12s}.vwave i:nth-child(3){animation-delay:.24s}.vwave i:nth-child(4){animation-delay:.36s}.vwave i:nth-child(5){animation-delay:.48s}.vwave i:nth-child(6){animation-delay:.6s}.vwave i:nth-child(7){animation-delay:.72s}'
    +'@keyframes vw{0%,100%{height:12px}50%{height:50px}}';
   document.head.appendChild(st);
-  document.body.insertAdjacentHTML('beforeend','<button id="vbtn" onclick="vStart()" aria-label="음성 지시">🎤</button><div id="vsheet" onclick="if(event.target===this)vClose()"><div id="vbox"></div></div>');
+  /* 듣는 중이거나 미리보기 중에는 바깥을 눌러도 닫히지 않게 (실수로 말한 내용·고친 내용이 사라지지 않도록) */
+  document.body.insertAdjacentHTML('beforeend','<button id="vbtn" onclick="vStart()" aria-label="음성 지시">🎤</button><div id="vsheet" onclick="if(event.target===this&&!vOn&&!vPlan&&!vBusy)vClose()"><div id="vbox"></div></div>');
 }
-function vClose(){ try{if(vr)vr.abort();}catch(e){} vr=null; $('vsheet').classList.remove('on'); }
-function vShow(h){ $('vbox').innerHTML=h; $('vsheet').classList.add('on'); }
+function vClose(){ vOn=false; vEndCb=null; clearInterval(vTick); try{if(vr)vr.abort();}catch(e){} vr=null; vPlan=null; $('vsheet').classList.remove('on'); }
+function vShow(h){ var b=$('vbox'), y=$('vsheet').classList.contains('on')?b.scrollTop:0; b.innerHTML=h; b.scrollTop=y; $('vsheet').classList.add('on'); }
+function vJoin(a,b){ a=String(a||'').trim(); b=String(b||'').trim(); return a&&b?a+' '+b:(a||b); }
+/* 안드로이드 크롬은 이어 듣기 중 같은 말이 겹쳐 오는 경우가 있어, 앞 결과를 포함하는 결과는 하나로 합쳐요 */
+function vMerge(res){ var out=[]; for(var i=0;i<res.length;i++){ var t=String(res[i][0].transcript||'').trim(); if(!t) continue; var p=out[out.length-1];
+  if(p&&t.indexOf(p)===0) out[out.length-1]=t; else if(p&&p.indexOf(t)===0){} else out.push(t); } return out.join(' '); }
+function vLive(){ var el=$('v-live'); if(el) el.textContent=vTxt||'...'; var t=$('v-time'); if(t){ var s=Math.floor((Date.now()-vT0)/1000); t.textContent=Math.floor(s/60)+':'+pad2(s%60); } }
 function vStart(){
-  vTxt=''; vPlan=null;
+  vClose(); vTxt=''; vBase=''; vPlan=null; vBusy=false; vSrc='voice'; vRst=0;
   if(!vSup()){ vManual('이 브라우저는 음성 인식이 안 돼요. 키보드의 🎤(받아쓰기)로 말하거나 글로 적어 주세요.'); return; }
-  try{
-    vr=new (vSup())(); vr.lang='ko-KR'; vr.interimResults=true; vr.continuous=false;
-    vr.onresult=function(e){ var t=''; for(var i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; vTxt=t; var el=$('v-live'); if(el) el.textContent=t||'...'; };
-    vr.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed') vManual('마이크 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 글로 적어 주세요.'); else if(e.error==='no-speech') vManual('말소리가 들리지 않았어요. 다시 눌러 말하거나 글로 적어 주세요.'); };
-    vr.onend=function(){ if($('vsheet').classList.contains('on')&&!vBusy&&!vPlan){ if(vTxt.trim()) vProcess(vTxt.trim()); } };
-    vShow('<div style="text-align:center;"><div style="font-size:15px;font-weight:900;">듣고 있어요... 말씀하세요</div><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
-      +'<div id="v-live" style="min-height:44px;font-size:16px;font-weight:700;line-height:1.5;color:var(--dark,#111);">...</div>'
-      +'<div style="font-size:11px;color:var(--sub,#888);font-weight:600;margin:6px 0 14px;">예) "내일 단체손님 12명 와, 근무자들한테 준비할 거 전달해"</div>'
-      +'<div style="display:flex;gap:8px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button><button class="btn btn-a" style="flex:2;padding:13px;" onclick="vDone()">말 끝났어요</button></div></div>');
-    vr.start();
-  }catch(e){ vManual('음성 인식을 시작하지 못했어요. 글로 적어 주세요.'); }
+  vOn=true; vT0=Date.now();
+  vShow('<div style="text-align:center;"><div style="font-size:15px;font-weight:900;">듣고 있어요 · <span id="v-time">0:00</span></div><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+    +'<div id="v-live" style="min-height:44px;font-size:16px;font-weight:700;line-height:1.5;color:var(--dark,#111);">...</div>'
+    +'<div style="font-size:12px;color:var(--sub,#888);font-weight:700;margin:8px 0 4px;">잠깐 쉬어도 계속 들어요. 다 말한 뒤 아래 버튼을 눌러 주세요.</div>'
+    +'<div style="font-size:11px;color:var(--sub,#888);font-weight:600;margin:0 0 14px;">예) "내일 단체손님 12명 와, 민지한테 컵이랑 원두 넉넉히 준비하라고 해"</div>'
+    +'<div style="display:flex;gap:8px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button><button class="btn btn-a" style="flex:2;padding:14px;" onclick="vFinish()">✋ 말 끝났어요</button></div></div>');
+  clearInterval(vTick); vTick=setInterval(vLive,1000);
+  vListen();
 }
-function vDone(){ try{vr&&vr.stop();}catch(e){} setTimeout(function(){ if(!vBusy&&!vPlan){ if(vTxt.trim()) vProcess(vTxt.trim()); else vManual('말소리가 들리지 않았어요. 글로 적어 주세요.'); } },400); }
+/* 한 번의 듣기. 폰이 스스로 끝내도(쉼·시간 제한) 사장님이 "끝"을 누르기 전이면 바로 다시 들어요 */
+function vListen(){
+  if(!vOn) return;
+  var r, sess='';
+  try{ r=new (vSup())(); }catch(e){ vOn=false; vManual('음성 인식을 시작하지 못했어요. 글로 적어 주세요.'); return; }
+  vr=r; r.lang='ko-KR'; r.interimResults=true; r.continuous=!vIOS; r.maxAlternatives=1;
+  r.onresult=function(e){ sess=vMerge(e.results); vTxt=vJoin(vBase,sess); vLive(); };
+  r.onerror=function(e){
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){ vOn=false; vEndCb=null; vManual('마이크 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 글로 적어 주세요.'); }
+    else if(e.error==='audio-capture'){ vOn=false; vEndCb=null; vManual('마이크를 쓸 수 없어요. 통화 중인지, 다른 앱이 마이크를 쓰는지 확인하거나 글로 적어 주세요.'); }
+    else if(e.error==='network'&&!vTxt.trim()){ vOn=false; vEndCb=null; vManual('음성 인식 서버에 연결하지 못했어요. 인터넷을 확인하거나 글로 적어 주세요.'); }
+    /* no-speech·aborted 등은 onend에서 다시 듣기로 이어가요 */
+  };
+  r.onend=function(){
+    vBase=vJoin(vBase,sess); sess=''; vTxt=vBase;
+    if(vr!==r) return;
+    if(vOn){
+      if(++vRst>200||Date.now()-vT0>10*60000){ vFinish(); return; } /* 10분 넘게 켜져 있으면 멈추고 정리 */
+      setTimeout(function(){ if(vOn&&vr===r) vListen(); },vIOS?250:120);
+    } else if(vEndCb){ var cb=vEndCb; vEndCb=null; cb(); }
+  };
+  try{ r.start(); }catch(e){ setTimeout(function(){ if(vOn&&vr===r) vListen(); },400); }
+}
+function vFinish(){
+  if(!vOn) return;
+  vOn=false; clearInterval(vTick);
+  var r=vr, done=false;
+  function go(){ if(done) return; done=true; vEndCb=null; vr=null; if(vBusy||vPlan) return;
+    var t=vTxt.trim(); if(t) vProcess(t); else vManual('말소리가 들리지 않았어요. 다시 눌러 말하거나 글로 적어 주세요.'); }
+  vEndCb=go;
+  try{ if(r) r.stop(); else go(); }catch(e){ go(); }
+  setTimeout(go,1500); /* 폰이 끝 신호를 안 줄 때 대비 */
+}
+function vDone(){ vFinish(); }
 function vManual(msg){
-  try{if(vr)vr.abort();}catch(e){} vr=null;
+  vOn=false; clearInterval(vTick); try{if(vr)vr.abort();}catch(e){} vr=null; vPlan=null; vBusy=false;
   vShow('<div style="font-size:15px;font-weight:900;margin-bottom:6px;">🎤 지시 내용</div><div style="font-size:12px;color:var(--sub,#888);font-weight:600;margin-bottom:8px;">'+tkE(msg||'')+'</div>'
-   +'<textarea class="fin" id="v-in" rows="3" placeholder="예) 내일 단체손님 12명, 근무자들한테 준비 전달해">'+tkE(vTxt)+'</textarea>'
-   +'<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button><button class="btn btn-a" style="flex:2;padding:13px;" onclick="vProcess($(\'v-in\').value.trim())">정리하기</button></div>');
+   +'<textarea class="fin" id="v-in" rows="4" placeholder="예) 내일 단체손님 12명, 근무자들한테 준비 전달해">'+tkE(vTxt)+'</textarea>'
+   +'<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button><button class="btn btn-a" style="flex:2;padding:13px;" onclick="vSrc=\'voice\';vProcess($(\'v-in\').value.trim())">정리해서 보기</button></div>');
 }
 function vWork(dk){ /* 그 날짜 근무자 이름들 (스케줄이 있는 달만) */
   if(String(dk).slice(0,7)!==getM()) return null; var d=parseInt(dk.slice(8));
@@ -2439,20 +2524,21 @@ function vWork(dk){ /* 그 날짜 근무자 이름들 (스케줄이 있는 달�
 }
 function vGuessDate(t){ var k=tkDate(); if(/모레/.test(t))return vAdd(k,2); if(/내일/.test(t))return vAdd(k,1); return k; }
 function vFallback(txt){
-  return {date:vGuessDate(txt),summary:txt,tasks:[{t:txt.replace(/\s+전달해.*$/,'').trim()||txt,to:'shift',at:'',pri:1}],fb:1};
+  var nm=''; partners.forEach(function(p){ if(!nm&&p.name&&txt.indexOf(p.name)>=0) nm=p.name; });
+  return {date:vGuessDate(txt),summary:'',tasks:[{t:txt.replace(/\s*(전달해|전해|말해)\s*(줘|주세요)?\.?$/,'').trim()||txt,to:nm||'shift',at:'',pri:1}],fb:1};
 }
 function vProcess(txt){
   if(!txt){toast('내용이 없어요');return;}
-  vBusy=true; vTxt=txt;
+  vBusy=true; vTxt=txt; vPlan=null;
   vShow('<div style="text-align:center;padding:18px 0;"><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:15px;font-weight:900;">지시로 정리하는 중...</div><div style="font-size:13px;color:var(--sub,#888);font-weight:600;margin-top:6px;">"'+tkE(txt)+'"</div></div>');
   var c=aiCfg();
   var run=c.key?vAI(txt,c).catch(function(){ toast('AI 정리 실패 → 말씀하신 그대로 지시로 만들어요'); return vFallback(txt); }):Promise.resolve(vFallback(txt));
-  run.then(function(plan){ vBusy=false; vPlan=vResolve(plan); vConfirm(); });
+  run.then(function(plan){ vBusy=false; vPlan=vResolve(plan,'voice'); vConfirm(); });
 }
 function vAI(txt,c){
   var n=new Date(), t=tkDate(), w=['일','월','화','수','목','금','토'][n.getDay()];
   var staff=partners.map(function(p){return p.name+'('+(p.role||'')+')';}).join(', ')||'(등록 없음)';
-  var sys='너는 소규모 매장 사장님의 음성 지시를 직원 전달용 업무로 바꾸는 비서다. 오늘은 '+t+' ('+w+'요일). 직원: '+staff+'. 사장님 말에서 (1) 대상 날짜 (2) 직원이 해야 할 준비·지시를 뽑아, 짧고 구체적인 존댓말 업무 3~8개로 만든다. 사장님이 말하지 않은 사실(인원수·시간·메뉴)은 지어내지 않는다. 단체손님 같은 상황에는 일반적으로 필요한 준비(좌석·재료·인력·청소·메뉴 확인 등)를 제안해도 되며 그런 제안은 pri를 0으로 한다. 사장님이 직접 말한 핵심은 pri 1. 각 업무의 to는 "all"(전 직원), "shift"(그 날짜 근무자 전원), "manager"(매니저·점장), 또는 직원 이름 중 하나. 대상 언급이 없으면 shift. 오직 JSON 객체만 출력: {"date":"YYYY-MM-DD","summary":"한 줄 요약","tasks":[{"t":"","to":"","at":"HH:MM 또는 빈문자열","pri":0}]}';
+  var sys='너는 소규모 매장 사장님의 음성 지시를 직원 전달용 업무로 바꾸는 비서다. 오늘은 '+t+' ('+w+'요일). 직원: '+staff+'. 사장님 말에서 (1) 대상 날짜 (2) 직원이 해야 할 준비·지시를 뽑아, 짧고 구체적인 존댓말 업무 3~8개로 만든다. 사장님이 말하지 않은 사실(인원수·시간·메뉴)은 지어내지 않는다. 단체손님 같은 상황에는 일반적으로 필요한 준비(좌석·재료·인력·청소·메뉴 확인 등)를 제안해도 되며 그런 제안은 pri를 0으로 한다. 사장님이 직접 말한 핵심은 pri 1. 각 업무의 to는 "all"(전 직원), "shift"(그 날짜 근무자 전원), "manager"(매니저·점장), 또는 직원 이름 중 하나. 사장님이 특정 직원 이름을 말하면 그 업무의 to는 그 이름. 대상 언급이 없으면 shift. 오직 JSON 객체만 출력: {"date":"YYYY-MM-DD","summary":"한 줄 요약","tasks":[{"t":"","to":"","at":"HH:MM 또는 빈문자열","pri":0}]}';
   return aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
     body:JSON.stringify({model:c.model||'claude-sonnet-5-5',max_tokens:1500,system:sys,messages:[{role:'user',content:txt}]})})
   .then(function(r){if(!r.ok)throw new Error('http');return r.json();}).then(function(j){
@@ -2460,48 +2546,267 @@ function vAI(txt,c){
     var o=JSON.parse(m[0]); if(!o.tasks||!o.tasks.length)throw new Error('parse'); return o;
   });
 }
-function vResolve(plan){
-  var dk=/^\d{4}-\d{2}-\d{2}$/.test(plan.date||'')?plan.date:tkDate(); if(dk<tkDate()) dk=tkDate();
+/* 받는 사람 키(k) → 실제 받는 사람(to)과 화면 표시(lab). k: shift(그날 근무자) / all / mgr / 직원 이름 */
+function vTo(k,dk){
   var work=vWork(dk), mgr=partners.filter(function(p){return /매니저|점장|실장|팀장/.test(p.role||'');}).map(function(p){return p.name;}), names=partners.map(function(p){return p.name;});
-  var T=(plan.tasks||[]).slice(0,10).map(function(o,i){
-    var to=o.to, lab;
-    if(to==='all'){ lab='전 직원'; }
-    else if(to==='manager'){ if(mgr.length){to=mgr;lab='매니저 '+mgr.join(', ');} else {to='all';lab='전 직원 (매니저 지정 없음)';} }
-    else if(names.indexOf(to)>=0){ lab=to; }
-    else { if(work&&work.length){to=work;lab=(work.length)+'명 (근무자)';} else {to='all';lab='전 직원'+(work===null?' (그날 스케줄 없음)':' (근무자 없음)');} }
-    return {id:'v'+Date.now().toString(36)+i,t:String(o.t||'').slice(0,200),to:to,at:/^\d{1,2}:\d{2}$/.test(o.at||'')?o.at:'',pri:o.pri?1:0,on:1,lab:lab};
+  if(k==='all') return {k:'all',to:'all',lab:'전 직원'};
+  if(k==='mgr'){ if(mgr.length) return {k:'mgr',to:mgr,lab:'매니저 '+mgr.join(', ')}; return {k:'mgr',to:'all',lab:'전 직원 (매니저로 등록된 직원 없음)'}; }
+  if(names.indexOf(k)>=0) return {k:k,to:k,lab:k+' 한 사람'};
+  if(work&&work.length) return {k:'shift',to:work,lab:'그날 근무자 '+work.length+'명 ('+work.join(', ')+')'};
+  return {k:'shift',to:'all',lab:'전 직원'+(work===null?' (그날 스케줄이 없어 전체로)':' (그날 근무자가 없어 전체로)')};
+}
+function vResolve(plan,src){
+  var dk=/^\d{4}-\d{2}-\d{2}$/.test(plan.date||'')?plan.date:tkDate(); if(dk<tkDate()) dk=tkDate();
+  var names=partners.map(function(p){return p.name;});
+  var T=(plan.tasks||[]).slice(0,12).map(function(o,i){
+    var k=o.to==='all'?'all':o.to==='manager'?'mgr':names.indexOf(o.to)>=0?o.to:'shift', r=vTo(k,dk);
+    return {id:'v'+Date.now().toString(36)+i,t:String(o.t||'').slice(0,200),k:r.k,to:r.to,lab:r.lab,at:/^\d{1,2}:\d{2}$/.test(o.at||'')?o.at:'',pri:o.pri?1:0,on:1,
+      ai:(src==='voice'&&!plan.fb&&!o.pri)?1:0};
   }).filter(function(o){return o.t;});
   return {date:dk,summary:plan.summary||'',tasks:T,fb:plan.fb};
 }
+function vOpts(k){
+  var o=[['shift','그날 근무자 전원'],['all','전 직원'],['mgr','매니저']].concat(partners.map(function(p){return [p.name,'👤 '+p.name+'만'];}));
+  return o.map(function(x){return '<option value="'+tkE(x[0])+'"'+(x[0]===k?' selected':'')+'>'+tkE(x[1])+'</option>';}).join('');
+}
+function vSet(i,k,v,re){ if(vPlan&&vPlan.tasks[i]) vPlan.tasks[i][k]=v; if(re) vConfirm(); }
+function vSetTo(i,k){ var o=vPlan.tasks[i]; if(!o) return; var r=vTo(k,vPlan.date); o.k=r.k; o.to=r.to; o.lab=r.lab; vConfirm(); }
+function vAllTo(k){ if(!k) return; vPlan.tasks.forEach(function(o){ var r=vTo(k,vPlan.date); o.k=r.k; o.to=r.to; o.lab=r.lab; }); vConfirm(); }
+function vSetDate(dk){ vPlan.date=dk; vPlan.tasks.forEach(function(o){ var r=vTo(o.k,dk); o.to=r.to; o.lab=r.lab; }); vConfirm(); }
+function vDel(i){ vPlan.tasks.splice(i,1); vConfirm(); }
+function vAddItem(){ var r=vTo('shift',vPlan.date); vPlan.tasks.push({id:'v'+Date.now().toString(36)+'n'+vPlan.tasks.length,t:'',k:r.k,to:r.to,lab:r.lab,at:'',pri:1,on:1,ai:0}); vConfirm();
+  var a=$('vbox').querySelectorAll('textarea.v-it'); if(a.length) a[a.length-1].focus(); }
+function vRedo(){ var t=(($('v-said')||{}).value||'').trim(); if(!t){toast('내용이 없어요');return;} vSrc='voice'; vProcess(t); }
 function vConfirm(){
-  var P=vPlan;
-  var h='<div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:16px;font-weight:900;">🎤 이렇게 보낼까요?</div><span style="font-size:12px;font-weight:800;padding:5px 10px;border-radius:9px;background:rgba(10,132,255,.12);color:#0A84FF;">'+vDayLabel(P.date)+'</span></div>'
-   +'<div style="font-size:12px;color:var(--sub,#888);font-weight:600;margin:6px 0 4px;">"'+tkE(vTxt)+'"</div>'+(P.fb?'<div style="font-size:11px;color:#B26A00;font-weight:700;">AI 키가 없어 말씀하신 그대로 한 개 지시로 만들었어요. 🔑 AI 설정을 하면 준비 목록까지 만들어 줘요.</div>':'');
+  var P=vPlan; if(!P) return;
+  var s=$('v-said'); if(s) vTxt=s.value;
+  var t0=tkDate(), ds=[t0,vAdd(t0,1),vAdd(t0,2)]; if(ds.indexOf(P.date)<0) ds.push(P.date);
+  var n=P.tasks.filter(function(o){return o.on&&String(o.t).trim();}).length, wx=vSrc==='weather';
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div style="font-size:17px;font-weight:900;">'+(wx?'🌤':'🎤')+' 이렇게 보낼까요?</div>'
+   +'<select class="fin" style="width:auto;margin:0;font-size:13px;padding:6px 8px;" onchange="vSetDate(this.value)" aria-label="날짜">'+ds.map(function(k){return '<option value="'+k+'"'+(k===P.date?' selected':'')+'>'+vDayLabel(k)+'</option>';}).join('')+'</select></div>'
+   +'<div style="font-size:12px;color:#B26A00;font-weight:700;margin:4px 0 10px;">아직 안 보냈어요. 고치거나 지운 다음 맨 아래 [보내기]를 눌러야 직원에게 가요.</div>';
+  h+='<div style="background:var(--bg,#f2f2f7);border-radius:14px;padding:10px 12px;margin-bottom:10px;"><div style="font-size:11px;font-weight:800;color:var(--sub,#888);margin-bottom:4px;">'+(wx?'제안 근거 (날씨·계절)':'내가 한 말')+'</div>'
+   +(wx?'<div style="font-size:13px;font-weight:700;line-height:1.5;">'+tkE(vTxt)+'</div>'
+     :'<textarea class="fin" id="v-said" rows="2" style="margin:0;font-size:14px;background:transparent;">'+tkE(vTxt)+'</textarea><button class="chip" style="margin-top:6px;background:var(--card,#fff);" onclick="vRedo()">🔁 고친 말로 다시 정리</button>')+'</div>';
+  if(P.summary) h+='<div style="font-size:13px;font-weight:700;margin-bottom:6px;">📝 AI 요약: '+tkE(P.summary)+'</div>';
+  if(P.fb&&!wx) h+='<div style="font-size:11px;color:#B26A00;font-weight:700;margin-bottom:6px;">AI 키가 없거나 AI가 답을 못 해서, 말씀하신 그대로 한 개 지시로 만들었어요. 지시 탭의 🔑 AI 설정을 하면 준비 목록까지 만들어 줘요.</div>';
+  if(P.tasks.length) h+='<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px;"><span style="font-size:12px;font-weight:800;color:var(--sub,#888);white-space:nowrap;">받는 사람 한 번에</span><select class="fin" style="margin:0;font-size:13px;padding:6px 8px;" onchange="vAllTo(this.value)"><option value="">바꾸지 않음</option>'+vOpts('')+'</select></div>';
   P.tasks.forEach(function(o,i){
-    h+='<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:.5px solid var(--line,#eee);"><input type="checkbox" '+(o.on?'checked':'')+' onchange="vPlan.tasks['+i+'].on=this.checked?1:0" style="margin-top:4px;width:18px;height:18px;">'
-     +'<div style="flex:1;"><div style="font-size:14px;font-weight:700;line-height:1.5;">'+(o.pri?'⭐ ':'')+(o.at?'<span style="color:#0A84FF;">'+tkE(o.at)+'</span> ':'')+tkE(o.t)+'</div><div style="font-size:11px;color:var(--sub,#888);font-weight:700;">→ '+tkE(o.lab)+'</div></div></div>';
+    h+='<div style="padding:10px 0;border-bottom:.5px solid var(--line,#eee);'+(o.on?'':'opacity:.45;')+'">'
+     +'<div style="display:flex;gap:8px;align-items:flex-start;"><input type="checkbox" '+(o.on?'checked':'')+' onchange="vSet('+i+',\'on\',this.checked?1:0,1)" style="margin-top:9px;width:20px;height:20px;flex:none;" aria-label="보낼지 선택">'
+     +'<textarea class="fin v-it" rows="2" style="margin:0;font-size:14px;font-weight:700;" oninput="vSet('+i+',\'t\',this.value)" placeholder="지시 내용">'+tkE(o.t)+'</textarea></div>'
+     +'<div style="display:flex;gap:6px;align-items:center;margin-top:6px;padding-left:28px;flex-wrap:wrap;">'
+     +'<select class="fin" style="width:auto;max-width:180px;margin:0;font-size:13px;padding:6px 8px;" onchange="vSetTo('+i+',this.value)" aria-label="받는 사람">'+vOpts(o.k)+'</select>'
+     +'<input type="time" class="fin" style="width:100px;margin:0;font-size:13px;padding:6px 8px;" value="'+tkE(o.at)+'" onchange="vSet('+i+',\'at\',this.value)" aria-label="시각">'
+     +'<button class="chip" style="background:var(--bg,#f2f2f7);" onclick="vSet('+i+',\'pri\','+(o.pri?0:1)+',1)" aria-label="중요">'+(o.pri?'⭐':'☆')+'</button>'
+     +'<button class="chip" style="background:var(--bg,#f2f2f7);" onclick="vDel('+i+')" aria-label="지우기">🗑</button></div>'
+     +'<div style="font-size:11px;color:var(--sub,#888);font-weight:700;padding-left:28px;margin-top:4px;">→ '+tkE(o.lab)+(o.ai?' · <span style="color:#B26A00;">AI가 덧붙인 준비</span>':'')+'</div></div>';
   });
-  h+='<div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vStart()">🎤 다시</button><button class="btn btn-g" style="flex:2;padding:14px;" onclick="vSend()">📣 보내기</button></div>';
+  h+='<button class="btn btn-out btn-sm" style="width:100%;margin-top:10px;" onclick="vAddItem()">+ 지시 직접 추가</button>'
+   +'<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn btn-out btn-sm" style="flex:1;" onclick="vClose()">취소</button>'
+   +(wx?'':'<button class="btn btn-out btn-sm" style="flex:1;" onclick="vStart()">🎤 다시 말하기</button>')
+   +'<button class="btn btn-g" style="flex:2;padding:14px;" onclick="vSend()"'+(n?'':' disabled')+'>📣 '+n+'개 보내기</button></div>';
   vShow(h);
 }
-function tkPublish(dk,items){
-  var all=tkLoad(), cur=(all[dk]||{}).list||[], ids={};
-  var L=cur.concat(items.map(function(o){return {id:o.id,t:o.t,to:o.to,at:o.at,pri:o.pri};}));
-  all[dk]={list:L,ts:Date.now()}; tkSaveAll(all);
+/* ── 지시 기록 (이 폰에 저장) ── */
+var TL_KEY='pf4_tklog';
+function tlLoad(){try{return JSON.parse(localStorage.getItem(TL_KEY)||'[]');}catch(e){return [];}}
+function tlSave(a){ try{localStorage.setItem(TL_KEY,JSON.stringify(a));}catch(x){ a.length=Math.min(a.length,80); try{localStorage.setItem(TL_KEY,JSON.stringify(a));}catch(y){} } }
+function tlAdd(e){ var a=tlLoad(); a.unshift(e); if(a.length>300) a.length=300; tlSave(a); }
+function tlSet(id,k,v){ var a=tlLoad(); a.forEach(function(e){ if(e.id===id) e[k]=v; }); tlSave(a); }
+function tkLab(o){ return o.lab||(o.to==='all'?'전 직원':Array.isArray(o.to)?o.to.join(', '):String(o.to)); }
+function tkPublish(dk,items,meta){
+  meta=meta||{}; var now=Date.now(), lid='L'+now.toString(36);
+  var all=tkLoad(), cur=(all[dk]||{}).list||[];
+  var L=cur.concat(items.map(function(o){return {id:o.id,t:o.t,to:o.to,at:o.at,pri:o.pri,ts:now};}));
+  all[dk]={list:L,ts:now}; tkSaveAll(all);
+  tlAdd({id:lid,ts:now,dk:dk,src:meta.src||'voice',said:String(meta.said||'').slice(0,1000),sum:meta.sum||'',st:sync.url?'wait':'local',
+    items:items.map(function(o){return {id:o.id,t:o.t,to:o.to,lab:tkLab(o),at:o.at,pri:o.pri};})});
   if(sync.url){
     trPut(dk,L)
-     .then(function(r){if(!r.ok)throw 0;toast('📣 직원 앱으로 전송했어요');
+     .then(function(r){if(!r.ok)throw 0;toast('📣 직원 앱으로 전송했어요'); tlSet(lid,'st','ok');
        var tg='all',nm=[]; items.forEach(function(o){ if(o.to==='all')nm=null; else if(nm)nm=nm.concat(o.to); });
-       if(nm)tg={names:nm}; pushStaff(tg); }).catch(function(){toast('⚠️ 전송 실패 — 연결을 확인하세요');});
+       if(nm)tg={names:nm.filter(function(x,i){return nm.indexOf(x)===i;})}; pushStaff(tg,{k:'task'}); nagQueue(dk,items,now); }).catch(function(){ tlSet(lid,'st','fail'); toast('⚠️ 전송 실패 — 연결을 확인하세요'); })
+     .then(function(){ var p=$('pg-task'); if(p&&p.classList.contains('on')) renderTaskLog(); });
   } else toast('저장됨 · 직원 연결이 없어 📋 카톡 복사로 보내세요');
 }
 function vSend(){
-  var items=vPlan.tasks.filter(function(o){return o.on;});
+  if(!vPlan) return;
+  var s=$('v-said'); if(s) vTxt=s.value;
+  var items=vPlan.tasks.filter(function(o){return o.on&&String(o.t).trim();}).map(function(o){ o.t=String(o.t).trim().slice(0,200); return o; });
   if(!items.length){toast('보낼 지시가 없어요');return;}
-  tkPublish(vPlan.date,items); vClose(); vPlan=null;
+  tkPublish(vPlan.date,items,{src:vSrc,said:vTxt,sum:vPlan.summary});
+  vPlan=null; vClose();
   var p=$('pg-task'); if(p&&p.classList.contains('on')) renderTask();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',vInit); else vInit();
+
+
+/* ═══ 🌤 날씨·계절 지시 제안 — AI·규칙은 '제안'만, 사장님이 미리보기에서 눌러야 나가요 ═══ */
+var WX_LOC='pf4_wxloc', WX_C='pf4_wxc', wxData=null, wxBusy=false, wxErr=0, wxDay=null, wxOff={}, wxCur=[];
+function wxLoc(){ try{var o=JSON.parse(localStorage.getItem(WX_LOC)||'null'); if(o&&o.lat) return o;}catch(e){} return {name:'광주 봉선동',lat:35.1326,lon:126.9146}; }
+function wxDk(){ if(wxDay===null) wxDay=new Date().getHours()>=15?1:0; return vAdd(tkDate(),wxDay); }
+function wxLoad(force){
+  if(wxBusy) return; var L=wxLoc();
+  if(!force){ try{ var c=JSON.parse(localStorage.getItem(WX_C)||'null'); if(c&&c.lat===L.lat&&c.lon===L.lon&&Date.now()-c.at<30*60000&&c.days&&c.days[tkDate()]){ wxData=c; wxErr=0; return; } }catch(e){} }
+  wxBusy=true; wxErr=0;
+  var q='latitude='+L.lat+'&longitude='+L.lon+'&timezone=Asia%2FSeoul&forecast_days=3';
+  Promise.all([
+    fetch('https://api.open-meteo.com/v1/forecast?'+q+'&wind_speed_unit=ms&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,uv_index_max').then(function(r){ if(!r.ok) throw 0; return r.json(); }),
+    fetch('https://air-quality-api.open-meteo.com/v1/air-quality?'+q+'&hourly=pm10,pm2_5').then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })
+  ]).then(function(a){ wxData=wxParse(a[0],a[1],L); try{localStorage.setItem(WX_C,JSON.stringify(wxData));}catch(e){} })
+  .catch(function(){ wxErr=1; }).then(function(){ wxBusy=false; wxRender(); });
+}
+function wxParse(f,aq,L){
+  var D=f.daily, days={};
+  (D.time||[]).forEach(function(k,i){ function g(n){ var v=D[n]; return v&&v[i]!=null?v[i]:null; }
+    days[k]={dk:k,code:g('weather_code'),tmax:g('temperature_2m_max'),tmin:g('temperature_2m_min'),pp:g('precipitation_probability_max'),psum:g('precipitation_sum'),snow:g('snowfall_sum'),wind:g('wind_speed_10m_max'),uv:g('uv_index_max')}; });
+  if(aq&&aq.hourly&&aq.hourly.time){ var h=aq.hourly; h.time.forEach(function(t,i){ var k=String(t).slice(0,10), hr=+String(t).slice(11,13), d=days[k]; if(!d||hr<8||hr>21) return;
+    if(h.pm10&&h.pm10[i]!=null) d.pm10=Math.max(d.pm10||0,h.pm10[i]); if(h.pm2_5&&h.pm2_5[i]!=null) d.pm25=Math.max(d.pm25||0,h.pm2_5[i]); }); }
+  return {at:Date.now(),lat:L.lat,lon:L.lon,days:days};
+}
+function wxSky(c){
+  if(c==null) return ['❔','날씨 정보 없음']; if(c===0) return ['☀️','맑음']; if(c<=2) return ['🌤','구름 조금']; if(c===3) return ['☁️','흐림']; if(c===45||c===48) return ['🌫','안개'];
+  if(c>=51&&c<=57) return ['🌦','이슬비']; if((c>=61&&c<=67)||(c>=80&&c<=82)) return ['🌧','비']; if((c>=71&&c<=77)||c===85||c===86) return ['🌨','눈']; if(c>=95) return ['⛈','천둥번개']; return ['🌥','흐림'];
+}
+function wxSnowy(d){ return d&&((d.snow||0)>0||(d.code>=71&&d.code<=77)||d.code===85||d.code===86); }
+function wxRainy(d){ return d&&!wxSnowy(d)&&((d.pp||0)>=60||(d.psum||0)>=1||(d.code>=51&&d.code<=67)||(d.code>=80&&d.code<=82)||d.code>=95); }
+function wxDust(d){ if(!d||(d.pm10==null&&d.pm25==null)) return null; var a=d.pm10||0,b=d.pm25||0;
+  if(a>150||b>75) return '매우 나쁨'; if(a>80||b>35) return '나쁨'; if(a>30||b>15) return '보통'; return '좋음'; }
+function wxLine(d){
+  if(!d) return '날씨 예보 없음';
+  var s=wxSky(d.code), p=[s[0]+' '+s[1]];
+  if(d.tmin!=null&&d.tmax!=null) p.push(Math.round(d.tmin)+'~'+Math.round(d.tmax)+'℃');
+  if(d.pp!=null) p.push('비·눈 확률 '+d.pp+'%');
+  if((d.wind||0)>=6) p.push('바람 '+Math.round(d.wind)+'m/s');
+  var u=wxDust(d); if(u) p.push('미세먼지 '+u);
+  return p.join(' · ');
+}
+function wxRules(dk,d){
+  var out=[], dt=new Date(dk+'T00:00:00'), m=dt.getMonth()+1, w=dt.getDay(), md=dk.slice(5);
+  function add(t,why){ if(!out.some(function(x){return x.t===t;})) out.push({t:t,why:why}); }
+  if(d){
+    if(wxSnowy(d)){ add('매장 앞 눈을 치우고 미끄러운 곳에 염화칼슘 뿌리기','눈 예보'); add('입구에 미끄럼 방지 매트 깔고 바닥 물기 자주 닦기','눈 예보'); }
+    else if(wxRainy(d)){ add('입구에 우산꽂이와 미끄럼 방지 매트 놓기','비 예보'+(d.pp!=null?' '+d.pp+'%':'')); add('바닥 물기 수시로 닦고 \'미끄럼 주의\' 표지 세우기','비 예보'); }
+    if((d.tmax||0)>=30){ add('얼음 넉넉히 얼려 두고 아이스 음료 재료(우유·시럽·컵) 넉넉히 준비하기','낮 최고 '+Math.round(d.tmax)+'℃'); add('오픈 전에 냉방 미리 켜 두기','더운 날'); }
+    if((d.tmax||0)>=33) add('물 자주 마시고 쉬는 시간 꼭 챙기기','폭염 수준 더위');
+    if(d.tmin!=null&&d.tmin<=-5) add('오픈 전에 수도·배관이 얼지 않았는지 확인하기','아침 최저 '+Math.round(d.tmin)+'℃');
+    if((d.tmin!=null&&d.tmin<=0)||(d.tmax!=null&&d.tmax<=3)) add('오픈 30분 전에 난방 켜 두고 출입문이 잘 닫히는지 확인하기','추운 날');
+    if((d.wind||0)>=9) add('입간판·외부 화분·파라솔을 안으로 들이거나 단단히 고정하기','강한 바람 '+Math.round(d.wind)+'m/s');
+    var u=wxDust(d); if(u==='나쁨'||u==='매우 나쁨') add('미세먼지 '+u+': 창문 환기는 줄이고 공기청정기 켜기, 외부 테이블은 영업 전에 닦기','미세먼지 예보');
+    if((d.uv||0)>=8&&(d.tmax||0)>=27) add('창가 블라인드나 차양을 내려 햇빛 가리기','자외선 강함');
+  }
+  if(m===12||m<=2) add('따뜻한 음료 재료(우유·차·핫초코)와 뜨거운 음료 컵·뚜껑 재고 확인하기','겨울');
+  else if(m<=5) add('출입문 주변과 창틀 먼지(꽃가루·황사) 닦기','봄');
+  else if(m<=8) add('냉장고 온도(0~5℃) 확인하고 우유·생크림은 밖에 두지 않기','여름 위생');
+  else add('냉난방기 필터 확인하고 시즌 메뉴 안내판 점검하기','환절기');
+  if(w===5||w===6) add('주말 손님 대비 재료·컵·빨대 넉넉히 채워 두기',(w===5?'금':'토')+'요일');
+  if(w===1) add('유통기한 지난 재료 정리하고 부족한 재고 사장님께 알려주기','한 주 시작');
+  var SP={'12-24':'크리스마스이브','12-25':'크리스마스','12-31':'연말','01-01':'새해 첫날','02-14':'발렌타인데이','03-14':'화이트데이','05-05':'어린이날','05-08':'어버이날','11-11':'빼빼로데이'};
+  if(SP[md]) add(SP[md]+' 손님 대비 디저트·포장 용기·쇼핑백 재고 확인하기',SP[md]);
+  return out.slice(0,7);
+}
+function wxRender(){
+  var el=$('tk-wx'); if(!el) return;
+  if(!wxData&&!wxErr) wxLoad();
+  var dk=wxDk(), L=wxLoc(), d=wxData&&wxData.days?wxData.days[dk]:null;
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div style="font-size:15px;font-weight:900;">🌤 날씨·계절 지시 제안</div>'
+   +'<div style="display:flex;gap:4px;"><button class="chip" style="'+(wxDay===0?'background:var(--dark);color:#fff;':'background:var(--bg);')+'" onclick="wxDay=0;wxRender()">오늘</button><button class="chip" style="'+(wxDay===1?'background:var(--dark);color:#fff;':'background:var(--bg);')+'" onclick="wxDay=1;wxRender()">내일</button></div></div>'
+   +'<div style="font-size:12px;color:var(--sub);font-weight:700;margin:4px 0 8px;">📍 '+tkE(L.name)+' · '+vDayLabel(dk)+' · <a href="#" onclick="wxSetLoc();return false;" style="color:var(--acc);">위치 바꾸기</a></div>';
+  if(wxBusy&&!d) h+='<div style="font-size:13px;color:var(--sub);font-weight:700;">날씨 불러오는 중...</div>';
+  else if(d) h+='<div style="font-size:14px;font-weight:800;margin-bottom:6px;">'+tkE(wxLine(d))+'</div>';
+  else h+='<div style="font-size:12px;color:#B26A00;font-weight:700;margin-bottom:6px;">날씨를 불러오지 못했어요 (인터넷 확인). 계절·요일 제안만 보여요. <a href="#" onclick="wxErr=0;wxLoad(true);return false;" style="color:var(--acc);">다시 불러오기</a></div>';
+  wxCur=wxRules(dk,d);
+  wxCur.forEach(function(x,i){ var on=!wxOff[x.t];
+    h+='<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:.5px solid var(--line);cursor:pointer;"><input type="checkbox" '+(on?'checked':'')+' onchange="wxTog('+i+',this.checked)" style="margin-top:3px;width:18px;height:18px;flex:none;">'
+     +'<span style="flex:1;"><span style="font-size:14px;font-weight:700;line-height:1.5;">'+tkE(x.t)+'</span><br><span style="font-size:11px;color:var(--sub);font-weight:700;">'+tkE(x.why)+'</span></span></label>';
+  });
+  h+='<div class="btn-row" style="margin-top:10px;">'+(aiCfg().key?'<button class="btn btn-out btn-sm" onclick="wxAI()">🤖 AI가 다시 제안</button>':'')+'<button class="btn btn-a" style="flex:1;" onclick="wxGo()">미리보기 → 보내기</button></div>'
+   +'<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:6px;line-height:1.5;">제안만 해요. 미리보기에서 받는 사람·문구를 고치고 [보내기]를 눌러야 직원에게 가요. 예보는 Open-Meteo 기준이라 기상청과 조금 다를 수 있어요.</div>';
+  el.innerHTML=h;
+}
+function wxTog(i,on){ var x=wxCur[i]; if(!x) return; if(on) delete wxOff[x.t]; else wxOff[x.t]=1; }
+function wxOpen(plan,said){ vClose(); vSrc='weather'; vTxt=said; vBusy=false; vPlan=vResolve(plan,'weather'); vConfirm(); }
+function wxGo(){
+  var dk=wxDk(), d=wxData&&wxData.days?wxData.days[dk]:null;
+  var T=wxCur.filter(function(x){return !wxOff[x.t];}).map(function(x){return {t:x.t,to:'shift',at:'',pri:0};});
+  if(!T.length){ toast('고른 제안이 없어요'); return; }
+  wxOpen({date:dk,summary:'',tasks:T},vDayLabel(dk)+' · '+wxLine(d));
+}
+function wxAI(){
+  var c=aiCfg(); if(!c.key){ toast('AI 키가 필요해요 (🔑 AI 설정)'); return; }
+  var dk=wxDk(), d=wxData&&wxData.days?wxData.days[dk]:null, dt=new Date(dk+'T00:00:00'), w=['일','월','화','수','목','금','토'][dt.getDay()];
+  var staff=partners.map(function(p){return p.name+'('+(p.role||'')+')';}).join(', ')||'(등록 없음)';
+  var info='매장: '+(biz.name||'매장')+' ('+wxLoc().name+')\n날짜: '+dk+' ('+w+'요일)\n날씨 예보: '+wxLine(d)+'\n직원: '+staff;
+  var sys='너는 한국 소규모 매장(카페·식당) 사장님의 비서다. 주어진 날짜의 날씨 예보·계절·요일을 보고, 그날 직원에게 줄 준비 지시를 3~6개 제안한다. 날씨·계절·요일과 관계 있는 것만, 짧고 구체적인 존댓말 한 문장씩. 예약·행사·인원·메뉴처럼 주어지지 않은 사실은 지어내지 않는다. to는 "shift"(그날 근무자). 오직 JSON 객체만 출력: {"summary":"한 줄 요약","tasks":[{"t":"","to":"shift","at":"","pri":0}]}';
+  vClose(); vSrc='weather'; vBusy=true;
+  vShow('<div style="text-align:center;padding:18px 0;"><div class="vwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:15px;font-weight:900;">날씨 보고 제안 만드는 중...</div></div>');
+  aiFetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:c.model||'claude-sonnet-5-5',max_tokens:1200,system:sys,messages:[{role:'user',content:info}]})})
+  .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    var x=(j.content&&j.content[0]&&j.content[0].text)||'', m=x.match(/\{[\s\S]*\}/); if(!m) throw 0; var o=JSON.parse(m[0]); if(!o.tasks||!o.tasks.length) throw 0;
+    o.date=dk; o.tasks.forEach(function(t){t.to='shift';t.pri=0;}); return o;
+  }).catch(function(){ toast('AI 제안 실패 → 기본 제안으로 보여 드려요'); return {date:dk,summary:'',tasks:wxCur.map(function(x){return {t:x.t,to:'shift',at:'',pri:0};})}; })
+  .then(function(plan){ wxOpen(plan,vDayLabel(dk)+' · '+wxLine(d)); });
+}
+function wxSetLoc(){
+  if(!navigator.geolocation){ toast('이 브라우저는 위치를 못 읽어요'); return; }
+  if(!confirm('지금 이 폰이 있는 곳을 가게 위치로 쓸까요? (가게에서 눌러 주세요)\n취소를 누르면 광주 봉선동으로 되돌려요.')){ localStorage.removeItem(WX_LOC); wxData=null; wxErr=0; wxRender(); return; }
+  toast('위치 확인 중...');
+  navigator.geolocation.getCurrentPosition(function(p){
+    var o={name:'가게 위치 ('+p.coords.latitude.toFixed(3)+', '+p.coords.longitude.toFixed(3)+')',lat:+p.coords.latitude.toFixed(4),lon:+p.coords.longitude.toFixed(4)};
+    try{localStorage.setItem(WX_LOC,JSON.stringify(o));}catch(e){} wxData=null; wxErr=0; wxRender(); toast('📍 위치를 바꿨어요');
+  },function(){ toast('위치 권한이 없어 바꾸지 못했어요'); },{timeout:10000,maximumAge:600000});
+}
+
+
+/* ═══ 🗂 지시 기록 — 원래 말 · AI 정리글 · 받는 사람 · 보낸 시각 · 읽음/완료 ═══ */
+var tlShow=10, tlCache={};
+function tkStat(dk){ /* 그 날짜의 완료(done)·읽음(seen) 불러오기 */
+  var c=tlCache[dk]; if(c&&Date.now()-c.at<60000) return Promise.resolve(c);
+  return Promise.all([fetch(dbPath('done/'+dk)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+                      fetch(dbPath('seen/'+dk)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+                      fetch(dbPath('push/nagd/'+dk)).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})])
+   .then(function(a){ var o={done:a[0]||{},seen:a[1]||{},nag:a[2]||{},at:Date.now()}; tlCache[dk]=o; return o; });
+}
+/* 받는 사람별 칩: ✔ 완료(시각) / 👀 읽음(시각) / 회색 = 아직 안 읽음 */
+function tkChips(o,st,allNames,ts){
+  var tgt=o.to==='all'?allNames:(Array.isArray(o.to)?o.to:[o.to]), d=((st&&st.done)||{})[o.id]||{}, sn=(st&&st.seen)||{}, ok=0, rd=0, rows='';
+  tgt.forEach(function(nm){ var k=safeKey(nm), t=d[k], s=sn[k], r=!t&&s&&(+s.ts||0)>=(+(o.ts||ts)||0)-1000; if(t)ok++; if(t||r)rd++;
+    rows+='<span style="display:inline-block;margin:3px 5px 0 0;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800;'
+      +(t?'background:rgba(48,209,88,.15);color:#1A7A3C;':r?'background:rgba(10,132,255,.12);color:#0A6ACC;':'background:var(--bg);color:var(--sub);')+'">'
+      +(t?'✔ ':r?'👀 ':'')+tkE(nm)+(t?' '+tkE(t):r?' '+tkE(s.at||''):' · 안 읽음'+nagTxt(((st&&st.nag)||{})[k],+(o.ts||ts)||0))+'</span>'; });
+  return {rows:rows,ok:ok,rd:rd,n:tgt.length};
+}
+function renderTaskLog(){
+  var el=$('tk-log'); if(!el) return;
+  var a=tlLoad();
+  if(!a.length){ el.innerHTML='<div style="font-size:12px;color:var(--sub);font-weight:600;padding:8px 0;">아직 기록이 없어요. 이제부터 보내는 지시(음성·날씨 제안·오늘의 지시)가 여기 남아요.</div>'; return; }
+  var L=a.slice(0,tlShow), names=partners.map(function(p){return p.name;});
+  var SRC={voice:'🎤 음성 지시',weather:'🌤 날씨·계절 제안',manual:'📝 오늘의 지시'};
+  function draw(){
+    var h='';
+    L.forEach(function(e){
+      var t=new Date(e.ts), when=(t.getMonth()+1)+'/'+t.getDate()+' '+pad2(t.getHours())+':'+pad2(t.getMinutes()), st=tlCache[e.dk];
+      h+='<div style="padding:12px 0;border-bottom:.5px solid var(--line);">'
+       +'<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;"><span>'+(SRC[e.src]||'📣 지시')+' · '+when+' 보냄</span><span style="color:var(--sub);">'+vDayLabel(e.dk)+'</span></div>'
+       +(e.st==='fail'?'<div style="font-size:11px;color:var(--red,#FF453A);font-weight:800;">⚠️ 전송 실패 — 직원 앱에 안 갔을 수 있어요</div>':e.st==='local'?'<div style="font-size:11px;color:#B26A00;font-weight:800;">직원 연결 없이 이 폰에만 저장</div>':'')
+       +(e.said?'<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:12px;font-weight:600;line-height:1.5;"><b style="color:var(--sub);">'+(e.src==='weather'?'근거':e.src==='manual'?'메모':'내가 한 말')+'</b> "'+tkE(e.said)+'"</div>':'')
+       +(e.sum?'<div style="font-size:12px;font-weight:700;margin-top:4px;">📝 '+tkE(e.sum)+'</div>':'');
+      (e.items||[]).forEach(function(o){
+        var c=tkChips(o,st,names,e.ts);
+        h+='<div style="margin-top:8px;padding-left:4px;"><div style="font-size:13px;font-weight:700;line-height:1.5;">'+(o.pri?'⭐ ':'')+(o.at?'<span style="color:var(--sub);">'+tkE(o.at)+'</span> ':'')+tkE(o.t)+'</div>'
+         +'<div style="font-size:11px;color:var(--sub);font-weight:700;">→ '+tkE(o.lab||tkLab(o))+(st&&c.n?' · 읽음 '+c.rd+'/'+c.n+' · 완료 '+c.ok+'/'+c.n:'')+'</div>'+(st?'<div>'+c.rows+'</div>':'')+'</div>';
+      });
+      h+='</div>';
+    });
+    if(a.length>tlShow) h+='<button class="btn btn-out btn-sm" style="width:100%;margin-top:10px;" onclick="tlShow+=10;renderTaskLog()">더 보기 ('+(a.length-tlShow)+'개 남음)</button>';
+    if(sync.url) h+='<div style="font-size:11px;color:var(--sub);font-weight:600;margin-top:8px;line-height:1.5;">✔ 완료 · 👀 읽음(직원이 지시 화면을 연 시각) · 회색은 아직 안 읽음. 읽음 표시는 직원 앱이 새 버전이어야 보여요. 이 폰에서 보낸 지시만 기록돼요.</div>';
+    el.innerHTML=h;
+  }
+  draw();
+  if(sync.url){ var ks={}; L.forEach(function(e){ks[e.dk]=1;}); Promise.all(Object.keys(ks).map(tkStat)).then(function(){ if($('tk-log')===el) draw(); }); }
+}
 
 
 /* ═══ 🌏 지시 자동 번역 (직원 언어별) ═══ */
@@ -2536,9 +2841,170 @@ function unlinkStaff(name){
   delete m[name]; try{localStorage.setItem('pf4_tok',JSON.stringify(m));}catch(e){}
 }
 
+/* ═══ 💾 자동 백업·복원 — 사장님 폰 데이터를 '복원 코드'로 암호화해 Firebase에 올려요 ═══
+   - 직원 링크에는 복원 코드가 없어요. 저장 위치(bk/<코드에서 만든 값>)도, 내용(AES-GCM 암호문)도 코드 없이는 알 수 없어요.
+   - 올리지 않는 것: AI 키(pf4_ai), 푸시 구독(pf4_push·pf4_pushk), 날씨 임시 저장(pf4_wxc) */
+var BK_CODE='pf4_bkcode', BK_LAST='pf4_bklast', BK_OK='pf4_bkok', bkBusy=false, bkMsg='';
+var BK_SKIP={pf4_ai:1,pf4_push:1,pf4_pushk:1,pf4_wxc:1,pf4_bkcode:1,pf4_bklast:1};
+function bkKeys(){ var a=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('pf4_')===0&&!BK_SKIP[k]) a.push(k); } return a.sort(); }
+function bkSnap(){ var o={}; bkKeys().forEach(function(k){ o[k]=localStorage.getItem(k); }); return o; }
+function bkHash(s){ var h=5381; for(var i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36)+'.'+s.length; }
+function bkCan(){ return !!(window.crypto&&crypto.subtle&&window.TextEncoder); }
+function bkCode(){
+  var c=localStorage.getItem(BK_CODE);
+  if(!c){ var ch='abcdefghjkmnpqrstuvwxyz23456789', r=new Uint32Array(16); crypto.getRandomValues(r); c=''; for(var i=0;i<16;i++) c+=ch[r[i]%ch.length]; try{localStorage.setItem(BK_CODE,c);}catch(e){} }
+  return c;
+}
+function bkFmt(c){ return String(c).replace(/(.{4})(?=.)/g,'$1-'); }
+function bkNorm(c){ return String(c||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function bkB64(buf){ var s='', b=new Uint8Array(buf); for(var i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192)); return btoa(s); }
+function bkUnB64(s){ var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function bkId(code){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode('pfbk-id:'+code)).then(function(h){ return Array.prototype.map.call(new Uint8Array(h).slice(0,16),function(x){return ('0'+x.toString(16)).slice(-2);}).join(''); }); }
+function bkKey(code,salt){
+  return crypto.subtle.importKey('raw',new TextEncoder().encode('pfbk-key:'+code),'PBKDF2',false,['deriveKey']).then(function(k){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); });
+}
+function bkUrl(base,id){ return String(base).replace(/\/+$/,'')+'/bk/'+id+'.json'; }
+function bkLast(){ try{ return JSON.parse(localStorage.getItem(BK_LAST)||'{}')||{}; }catch(e){ return {}; } }
+/* force=true: 바뀐 게 없어도 올림. 'changed': 바뀌었으면 바로. 평소엔 바뀌었으면(2분 간격 이상) 또는 마지막 백업이 20시간 지났으면 올려요 */
+function bkRun(force){
+  if(bkBusy||!sync.url||!bkCan()) return Promise.resolve(false);
+  var snap=bkSnap(), ks=Object.keys(snap); if(!ks.length) return Promise.resolve(false);
+  var str=JSON.stringify(snap), h=bkHash(str), last=bkLast(), age=Date.now()-(last.at||0);
+  if(force!==true&&((last.h===h&&age<20*3600000)||(last.h!==h&&force!=='changed'&&age<2*60000))) return Promise.resolve(false);
+  bkBusy=true;
+  var code=bkCode(), salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  return Promise.all([bkId(code),bkKey(code,salt)]).then(function(a){
+    return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},a[1],new TextEncoder().encode(str)).then(function(ct){
+      return fetch(bkUrl(sync.url,a[0]),{method:'PUT',body:JSON.stringify({v:1,at:Date.now(),n:ks.length,s:bkB64(salt),iv:bkB64(iv),ct:bkB64(ct)})});
+    });
+  }).then(function(r){ if(!r.ok) throw new Error('http'+r.status);
+    try{localStorage.setItem(BK_LAST,JSON.stringify({h:h,at:Date.now(),sz:str.length,n:ks.length}));}catch(e){} bkMsg=''; return true; })
+  .catch(function(e){ bkMsg=/http40[13]/.test(String(e&&e.message))?'rules':'net'; return false; })
+  .then(function(ok){ bkBusy=false; bkCard(); return ok; });
+}
+function bkNow(){ if(!sync.url){ toast('먼저 위의 직원 연결(Firebase)을 켜 주세요'); return; } toast('💾 백업 중...'); bkRun(true).then(function(ok){ toast(ok?'✅ 백업했어요':'⚠️ 백업 실패 — 아래 안내를 확인하세요'); }); }
+function bkCopy(){
+  var t='[PARTFLOW 사장님 앱 복원 정보]\nFirebase 주소: '+(sync.url||'')+'\n복원 코드: '+bkFmt(bkCode())+'\n(이 코드는 사장님만 보관하세요)';
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){toast('📋 복원 정보 복사됨 — 나에게 보내기나 메모에 붙여 두세요');},function(){prompt('복사하세요',t);}); else prompt('복사하세요',t);
+}
+function bkSaw(){ try{localStorage.setItem(BK_OK,'1');}catch(e){} bkCard(); }
+function bkWhen(ts){ var d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function bkCard(){
+  var el=$('bk-card'); if(!el) return;
+  var last=bkLast(), ok=localStorage.getItem(BK_OK), h='<div style="font-size:15px;font-weight:900;margin-bottom:4px;">💾 자동 백업 · 복원</div>';
+  if(!bkCan()){ el.innerHTML=h+'<div style="font-size:12px;color:var(--red);font-weight:700;">이 브라우저는 암호화 백업을 지원하지 않아요. 최신 크롬·사파리로 열어 주세요.</div>'; return; }
+  if(!sync.url){
+    h+='<div style="font-size:12px;color:var(--sub);font-weight:600;line-height:1.6;margin-bottom:8px;">위의 직원 연결(Firebase)을 켜면 직원 명단·시급·계약·출퇴근·정산·지시 기록이 자동으로 백업돼요. 지금은 이 폰에만 있어서, 앱을 지우면 같이 사라져요.</div>';
+  } else {
+    var c=bkCode();
+    h+='<div style="font-size:12px;font-weight:800;margin-bottom:8px;">'+(bkBusy?'💾 백업 중...':bkMsg==='rules'?'<span style="color:var(--red)">🔴 Firebase 규칙이 백업을 막고 있어요. 위 "3분 설정 방법" 4)의 규칙(bk 줄 포함)으로 다시 게시하세요.</span>':bkMsg==='net'?'<span style="color:#B26A00">🟠 백업 실패(인터넷 확인) · 잠시 뒤 다시 시도해요</span>':last.at?'<span style="color:#1A7A3C">🟢 마지막 백업 '+bkWhen(last.at)+' · '+(last.n||0)+'가지 자료</span>':'⚪ 첫 백업 준비 중 (1~2분 안에)')+'</div>'
+     +'<div style="font-size:11px;color:var(--sub);font-weight:600;line-height:1.6;">바뀌면 1~2분 안에, 안 바뀌어도 하루 한 번 자동으로 올려요. AI 키와 알림 설정은 올리지 않아요(복원 후 다시 넣기).</div>'
+     +'<div style="margin:12px 0;padding:14px;border-radius:16px;border:2px solid '+(ok?'var(--line)':'#FF9F0A')+';text-align:center;">'
+     +'<div style="font-size:12px;font-weight:800;color:var(--sub);">복원 코드 · 사장님만 적어 두세요</div>'
+     +'<div style="font-size:26px;font-weight:900;letter-spacing:2px;font-family:ui-monospace,Menlo,monospace;margin:6px 0;word-break:break-all;">'+tkE(bkFmt(c))+'</div>'
+     +'<div style="font-size:11px;color:var(--sub);font-weight:700;word-break:break-all;">Firebase 주소: '+tkE(sync.url)+'</div>'
+     +'<div style="font-size:11px;color:#B26A00;font-weight:700;margin-top:6px;line-height:1.5;">폰을 바꾸거나 앱을 지운 뒤 이 코드와 주소로 되살려요. 코드를 잃어버리면 백업을 열 수 없어요. 직원에게 보여 주지 마세요.</div>'
+     +'<div class="btn-row" style="margin-top:10px;"><button class="btn btn-out btn-sm" onclick="bkCopy()">📋 복사</button>'+(ok?'':'<button class="btn btn-a btn-sm" style="flex:1;" onclick="bkSaw()">✅ 적어 뒀어요</button>')+'<button class="btn btn-out btn-sm" onclick="bkNow()">지금 백업</button></div></div>';
+  }
+  h+='<details style="margin-top:4px;"><summary style="font-size:13px;font-weight:800;cursor:pointer;">📥 백업에서 되살리기 (새 폰·앱을 지운 뒤)</summary>'
+   +'<div style="font-size:11px;color:var(--sub);font-weight:600;line-height:1.6;margin:8px 0;">되살리면 이 폰의 지금 자료가 백업 내용으로 바뀌어요.</div>'
+   +'<input class="fin" id="bk-url" placeholder="https://...firebaseio.com (Firebase 주소)" value="'+tkE(sync.url||'')+'" autocomplete="off">'
+   +'<input class="fin" id="bk-code" placeholder="복원 코드 (xxxx-xxxx-xxxx-xxxx)" autocomplete="off" autocapitalize="off" spellcheck="false">'
+   +'<button class="btn btn-a" style="width:100%;" onclick="bkRestore()">되살리기</button></details>';
+  el.innerHTML=h;
+}
+function bkRestore(){
+  if(!bkCan()){ toast('이 브라우저는 복원을 지원하지 않아요'); return; }
+  var u=(($('bk-url')||{}).value||'').trim().replace(/\/+$/,''), code=bkNorm(($('bk-code')||{}).value);
+  if(!/^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){ toast('Firebase 주소 형식이 달라요 (https://...firebaseio.com)'); return; }
+  if(code.length!==16){ toast('복원 코드는 16글자예요 (하이픈 빼고)'); return; }
+  toast('백업 찾는 중...');
+  var B;
+  bkId(code).then(function(id){ return fetch(bkUrl(u,id)); })
+  .then(function(r){ if(!r.ok) throw new Error(r.status===401||r.status===403?'rules':'net'); return r.json(); })
+  .then(function(b){ if(!b||!b.ct) throw new Error('none'); B=b;
+    return bkKey(code,bkUnB64(b.s)).then(function(k){ return crypto.subtle.decrypt({name:'AES-GCM',iv:bkUnB64(b.iv)},k,bkUnB64(b.ct)); })
+      .catch(function(){ throw new Error('code'); }); })
+  .then(function(pt){
+    var data=JSON.parse(new TextDecoder().decode(pt)), ks=Object.keys(data).filter(function(k){return k.indexOf('pf4_')===0&&!BK_SKIP[k];});
+    if(!ks.length) throw new Error('none');
+    if(!confirm(bkWhen(B.at)+'에 올린 백업('+ks.length+'가지 자료)으로 이 폰의 자료를 바꿀까요?')) return;
+    try{ localStorage.setItem('pfbk_prev',JSON.stringify(bkSnap())); }catch(e){} /* 혹시 몰라 바꾸기 전 자료를 한 번 남겨 둬요 */
+    bkKeys().forEach(function(k){ localStorage.removeItem(k); });
+    var fail=0; ks.forEach(function(k){ try{ localStorage.setItem(k,data[k]); }catch(e){ fail++; } });
+    try{ localStorage.setItem(BK_CODE,code); localStorage.setItem(BK_OK,'1'); localStorage.removeItem(BK_LAST);
+      if(!data.pf4_sync) localStorage.setItem('pf4_sync',JSON.stringify({url:u,code:'7x4krqgrszxr'})); }catch(e){}
+    toast(fail?'⚠️ 일부('+fail+'가지)는 저장 공간이 모자라 못 되살렸어요':'✅ 되살렸어요 · 다시 불러올게요');
+    setTimeout(function(){ location.reload(); },1200);
+  })
+  .catch(function(e){ var m=e&&e.message;
+    toast(m==='code'?'복원 코드가 맞지 않아요':m==='none'?'이 주소·코드로 올린 백업이 없어요 (코드를 다시 확인해 주세요)':m==='rules'?'Firebase 규칙이 막고 있어요 (bk 줄 확인)':'불러오지 못했어요 (인터넷·주소 확인)'); });
+}
+setInterval(function(){ bkRun(false); },60000);
+setTimeout(function(){ bkRun(false); },15000);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') bkRun('changed'); });
+
 function newCode(){ var c='',ch='abcdefghjkmnpqrstuvwxyz23456789'; for(var i=0;i<12;i++) c+=ch[Math.floor(Math.random()*ch.length)]; return c; }
 function dbPath(path){ return sync.url.replace(/\/+$/,'')+'/pf/'+sync.code+'/'+path+'.json'; }
 function safeKey(n){ return String(n).replace(/[.$#\[\]\/]/g,'_'); }
+/* ═══ 🔔 10분 안에 안 읽은 지시 → 한 번 더 알림 (+ 알림톡/문자) ═══
+   보낼 때 push/nag/<id>에 "10분 뒤 확인"을 남기고, 서버(nag.js)가 안 읽은 직원에게 다시 보내요.
+   사장님 앱이 열려 있으면 1분마다, 닫혀 있으면 서버가 5분마다(PF_DB 환경변수가 있을 때) 확인해요.
+   오늘 날짜 지시만 다시 알려요(내일 준비 지시는 다시 알리지 않음). 직원 번호는 서버가 잠근 값만 올려요. */
+var NAG_MIN=10, nagBusy=false, nagI=null;
+function nagFn(){return location.origin+'/.netlify/functions/nag';}
+function nagDb(){return sync.url.replace(/\/+$/,'')+'/pf/'+sync.code;}
+function nagTxt(r,ts){
+  if(!r||+r.ts<ts-1000) return '';
+  return (r.off&&!r.kt?' · 폰 알림 꺼짐':' · 🔔 '+tkE(r.at||'')+' 다시 알림')+(r.kt?' · 💬 알림톡':r.kf?' · 알림톡 실패':'');
+}
+function nagNames(dk,items){
+  var nm=[], all=null;
+  items.forEach(function(o){
+    if(o.to==='all'){ if(!all){ all=tkTodayShifts().map(function(x){return x.name;}); if(!all.length) all=partners.map(function(p){return p.name;}); } nm=nm.concat(all); }
+    else nm=nm.concat(Array.isArray(o.to)?o.to:[o.to]);
+  });
+  return nm.filter(function(x,i){ return x&&nm.indexOf(x)===i; });
+}
+function nagQueue(dk,items,now){
+  if(!sync.url||!items||!items.length||dk!==tkDate()) return;
+  var names=nagNames(dk,items); if(!names.length) return;
+  var e={dk:dk,ts:now,due:now+NAG_MIN*60000,names:names,ids:items.map(function(o){return o.id;}),b:(biz&&biz.name)||''};
+  var ph={}; partners.forEach(function(p){ if(names.indexOf(p.name)>=0&&p.phone&&p.alim!==false) ph[p.name]=p.phone; });
+  var id='n'+now.toString(36);
+  var go=function(){ fetch(dbPath('push/nag/'+id),{method:'PUT',body:JSON.stringify(e)}).catch(function(){}); };
+  if(!Object.keys(ph).length){ go(); return; }
+  fetch(nagFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'seal',phones:ph})})
+    .then(function(r){return r.json();}).then(function(j){ if(j&&j.on&&j.sealed&&j.n) e.tel=j.sealed; }).catch(function(){}).then(go);
+}
+function nagRun(){
+  if(!sync.url||nagBusy) return; nagBusy=true;
+  fetch(dbPath('push/nag')+'?shallow=true').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d) return;
+    return fetch(nagFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'run',db:nagDb()})})
+      .then(function(r){return r.json();}).then(function(j){ if(j&&j.done){ delete tlCache[tkDate()]; pullDone(); } });
+  }).catch(function(){}).then(function(){ nagBusy=false; });
+}
+setInterval(nagRun,60000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(nagRun,3000); });
+function nagInfo(){
+  var el=$('nag-info'); if(!el) return;
+  if(!sync.url){ el.innerHTML=''; return; }
+  var pg=$('pg-staff'); if(pg&&!pg.classList.contains('on')) return;
+  if(nagI&&Date.now()-nagI.at<60000){ if(nagI.h!==el.innerHTML) el.innerHTML=nagI.h; return; }
+  nagI={at:Date.now(),h:el.innerHTML};
+  fetch(nagFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'info'})}).then(function(r){return r.json();}).then(function(j){
+    var row=function(ok,t){ return '<div>'+(ok?'🟢 ':'⚪ ')+t+'</div>'; };
+    el.innerHTML='<div style="font-size:13px;font-weight:900;color:var(--dark);margin-bottom:4px;">🔔 10분 안 읽음 다시 알림</div>'
+      +row(j.push,'폰 알림 '+(j.push?'켜짐':'꺼짐 (Netlify에 VAPID_JWK 필요)'))
+      +row(j.server,j.server?'앱을 닫아 둬도 서버가 5분마다 확인':'사장님 앱이 열려 있을 때만 확인 (닫아 둬도 되게 하려면 아래 주소를 Netlify 환경변수 PF_DB에 넣기)')
+      +row(j.alim,j.alim?(j.kakao?'알림톡 켜짐 (안 되면 문자)':'문자만 켜짐 (알림톡 채널·템플릿 아직 없음)'):'알림톡·문자 꺼짐 (솔라피 키를 넣으면 켜져요)')
+      +(j.server?'':'<button class="btn btn-out btn-sm" style="width:100%;margin-top:6px;" onclick="nagCopy()">📋 PF_DB에 넣을 주소 복사</button>');
+    nagI={at:Date.now(),h:el.innerHTML};
+  }).catch(function(){ el.innerHTML=''; nagI={at:Date.now(),h:''}; });
+}
+function nagCopy(){ var t=nagDb(); if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){toast('📋 복사됨 — Netlify 환경변수 PF_DB 값으로 넣으세요');},function(){prompt('복사하세요',t);}); else prompt('복사하세요',t); }
 function syncSave(){
   var u=($('sync-url').value||'').trim().replace(/\/+$/,'');
   if(!/^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u)){ toast('주소 형식이 달라요 (https://...firebaseio.com)'); return; }
@@ -2558,6 +3024,7 @@ function syncOff(){
   localStorage.removeItem('pf4_sync'); sync={url:'',code:''}; syncState='off'; clearInterval(syncTimer); renderSyncCard(); renderDash();
 }
 function renderSyncCard(){
+  bkCard(); nagInfo();
   var st=$('sync-status'); if(!st) return;
   if(sync.url){ st.innerHTML=(syncState==='fail'?'<span style="color:var(--red)">🔴 연결 오류 · 다시 시도 중</span>':'<span style="color:#1A7A3C">🟢 연결됨'+(syncAt?' · 마지막 동기화 '+syncAt:'')+'</span>'); $('sync-url').value=sync.url; }
   else st.innerHTML='<span style="color:var(--sub)">⚪ 아직 연결 전 (연결 전에도 문자 보고 방식으로 쓸 수 있어요)</span>';

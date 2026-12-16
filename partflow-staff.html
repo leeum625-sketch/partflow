@@ -191,7 +191,7 @@ function rtok(){var c='abcdefghjkmnpqrstuvwxyz23456789',t='';for(var i=0;i<8;i++
 function joinBody(){return {name:prof.name,phone:prof.phone||'',bank:prof.bank||'',emg:prof.emg||'',hope:prof.hope||'',lang:lg(),ts:Date.now()};}
 function sendJoin(){
   if(!prof||!prof.pend||prof.jsent||!auto())return;
-  fetch(cloud('join/'+encodeURIComponent(prof.t)),{method:'PUT',body:JSON.stringify(joinBody())}).then(function(x){if(!x.ok)throw 0;prof.jsent=1;sv();render();pushOwner();}).catch(function(){});
+  fetch(cloud('join/'+encodeURIComponent(prof.t)),{method:'PUT',body:JSON.stringify(joinBody())}).then(function(x){if(!x.ok)throw 0;prof.jsent=1;sv();render();pushOwner({k:'join',n:prof.name});}).catch(function(){});
 }
 function doJoin(){
   var v=function(i){return ($(i).value||'').trim();}, n=v('j-n'), ph=v('j-p'), pin=v('j-pin');
@@ -222,25 +222,65 @@ var VAPID_PUB='BGZg4nnL3DQUhEhz944b2cRUyELZN8yfAdFX7YgLuVkyiAvssWrwS0LCdVXQgAIqZ
 function pushOK(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);}
 function u8(b){var p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
 function pushFn(){return location.origin+'/.netlify/functions/push';}
-function pushSend(eps){ if(!eps||!eps.length)return; fetch(pushFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({endpoints:eps})}).catch(function(){}); }
+function pushSend(subs,msg){ if(!subs||!subs.length)return; fetch(pushFn(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({subs:subs,msg:msg||null})}).catch(function(){}); }
+function pushRec(sub){ var j={}; try{ j=sub.toJSON()||{}; }catch(e){} return {ep:sub.endpoint,keys:j.keys||null}; }
 function pushSubscribe(done){
   if(!pushOK()){toast('이 기기는 푸시 알림을 지원하지 않아요 (아이폰은 홈 화면에 추가 후 사용)');return;}
   Notification.requestPermission().then(function(p){
     if(p!=='granted'){toast('알림이 거부됐어요 — 폰 설정에서 허용해 주세요');return;}
     return navigator.serviceWorker.ready.then(function(reg){
       return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});});
-    }).then(function(sub){ done(sub.endpoint); });
+    }).then(function(sub){ done(pushRec(sub)); });
   }).catch(function(){toast('알림 설정에 실패했어요');});
 }
+
+/* ── 알림 읽음 · 아이콘 숫자 ── */
+function pfSeen(){
+  if(document.hidden) return;
+  try{ if(navigator.clearAppBadge) navigator.clearAppBadge().catch(function(){}); }catch(e){}
+  if(!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(function(reg){ if(reg.active) reg.active.postMessage({pf:'seen',app:'s',keep:0,url:location.href,lang:lg()}); }).catch(function(){});
+}
+function pushRefresh(){ // 예전에 알림을 켠 폰: 다시 켜지 않아도 알림 내용용 키를 조용히 저장
+  if(!auto()||!prof.t||!pushOK()||Notification.permission!=='granted'||!localStorage.getItem('pfs_push')) return;
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(sub){
+    if(!sub) return; var v=pushRec(sub); if(!v.keys||localStorage.getItem('pfs_pushk')===v.ep) return;
+    fetch(cloud('push/s_'+encodeURIComponent(prof.t)),{method:'PUT',body:JSON.stringify({ep:v.ep,keys:v.keys,name:prof.name})}).then(function(x){ if(x.ok) try{localStorage.setItem('pfs_pushk',v.ep);}catch(e){} });
+  }).catch(function(){});
+}
+function pfGo(t){ if(prof&&/^(home|sched|pay|contract|task)$/.test(t||'')) go(t); }
+if('serviceWorker' in navigator&&navigator.serviceWorker.startMessages) try{navigator.serviceWorker.startMessages();}catch(e){}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ var m=e.data||{}; if(m.pf==='go'){ pfGo(m.tab); pullMe(); pullTasks(); pullReq(); } });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ pfSeen(); if(typeof pullTasks==='function'){ pullMe(); pullTasks(); pullReq(); } } });
 
 /* ── 휴무·교대 신청 ── */
 var RQ='pfs_req', reqs=[];
 function ldR(){try{reqs=JSON.parse(localStorage.getItem(RQ)||'[]');}catch(e){reqs=[];}}
 function svR(){try{localStorage.setItem(RQ,JSON.stringify(reqs.slice(-20)));}catch(e){}}
-function pushOwner(){ if(!auto())return; fetch(cloud('push/owner')).then(function(x){return x.json();}).then(function(d){ if(d&&d.ep)pushSend([d.ep]); }).catch(function(){}); }
-function pushOn(){ pushSubscribe(function(ep){ try{localStorage.setItem('pfs_push','1');}catch(e){} if(auto()&&prof.t)fetch(cloud('push/s_'+encodeURIComponent(prof.t)),{method:'PUT',body:JSON.stringify({ep:ep,name:prof.name})}); toast('🔔 알림이 켜졌어요'); render(); }); }
+function pushOwner(msg){ if(!auto())return; fetch(cloud('push/owner')).then(function(x){return x.json();}).then(function(d){ if(d&&d.ep)pushSend([{ep:d.ep,keys:d.keys||null}],msg); }).catch(function(){}); }
+function pushOn(){ pushSubscribe(function(v){ try{localStorage.setItem('pfs_push','1');localStorage.setItem('pfs_pushk',v.ep);}catch(e){} if(auto()&&prof.t)fetch(cloud('push/s_'+encodeURIComponent(prof.t)),{method:'PUT',body:JSON.stringify({ep:v.ep,keys:v.keys,name:prof.name})}); toast('🔔 알림이 켜졌어요'); render(); }); }
+/* 알림을 켠 뒤: 화면 위 팝업·소리로 뜨게 바꾸는 안내 (닫으면 한 줄 링크로 남음) */
+function loudCard(){
+  if(!auto()||!pushOK()||!localStorage.getItem('pfs_push'))return '';
+  if(localStorage.getItem('pfs_loud'))return '<div style="text-align:center;margin:-4px 0 10px;"><a href="javascript:void 0" onclick="localStorage.removeItem(\'pfs_loud\');render()" style="font-size:12px;color:var(--sub);font-weight:700;">🔊 알림 소리·팝업 설정 안내 다시 보기</a></div>';
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  var st=ios
+   ?'<b>아이폰</b><br>1) 설정 → 알림 → <b>PARTFLOW</b><br>2) <b>알림 허용</b> 켜기 · 잠금 화면·알림 센터·배너 모두 체크<br>3) 배너 스타일 <b>지속적</b> · <b>사운드</b> 켜기'
+   :'<b>안드로이드</b><br>1) 홈 화면의 PARTFLOW 아이콘을 길게 누르기 → <b>앱 정보</b>(ⓘ) → <b>알림</b><br>2) 알림 켜기 → 알림 종류에서 <b>소리 및 팝업</b>(또는 "화면에 팝업 표시") 고르기<br>3) 아이콘 메뉴가 없으면: 크롬 → 오른쪽 위 ⋮ → 설정 → 알림 → 사이트 목록에서 이 앱 주소 → <b>소리 및 팝업</b>';
+  return '<div class="card" style="border:2px solid var(--acc);"><div style="font-size:15px;font-weight:900;margin-bottom:4px;">🔊 지시 알림이 화면 위에 뜨게 해 주세요</div>'
+   +'<div class="note" style="margin:0 0 8px;">지금은 알림이 조용히 쌓이기만 할 수 있어요. 한 번만 바꾸면 문자처럼 화면 위에 뜨고 소리·진동이 나요.<br><span style="font-size:11px;">Set notifications to "Sound and pop-up" so new tasks pop up on screen.</span></div>'
+   +'<div style="font-size:13px;font-weight:600;line-height:1.8;padding:10px 12px;border-radius:12px;background:var(--bg);">'+st+'</div>'
+   +'<div class="note" style="margin:8px 0 10px;">폰이 무음 모드면 어떤 앱도 소리가 안 나요. 진동이나 소리 모드로 두세요.</div>'
+   +'<div style="display:flex;gap:8px;"><button class="chip" style="flex:1;background:var(--bg);color:var(--dark);padding:11px;" onclick="loudTest()">🔔 시험 알림</button><button class="chip" style="flex:1;background:var(--acc);color:#fff;padding:11px;" onclick="localStorage.setItem(\'pfs_loud\',\'1\');render()">다 했어요</button></div></div>';
+}
+function loudTest(){
+  if(!('serviceWorker' in navigator)||!('Notification' in window)||Notification.permission!=='granted'){toast('먼저 알림을 허용해 주세요');return;}
+  navigator.serviceWorker.ready.then(function(reg){ return reg.showNotification('🔔 시험 알림 · PARTFLOW',{body:'이렇게 화면 위에 뜨고 진동이 오면 잘 된 거예요. 눌러서 닫으세요.',tag:'pf-test',renotify:true,requireInteraction:true,silent:false,vibrate:[500,150,500,150,1000],icon:'icon-192.png',badge:'icon.svg',data:{app:'s',tab:'home'}}); })
+   .then(function(){toast('알림을 보냈어요. 화면 위에 안 뜨면 위 순서대로 바꿔 주세요');},function(){toast('시험 알림을 못 보냈어요');});
+}
 function pushCard(){
-  if(!auto()||!pushOK()||localStorage.getItem('pfs_push'))return '';
+  if(localStorage.getItem('pfs_push'))return loudCard();
+  if(!auto()||!pushOK())return '';
   var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(!standalone)return '';
   return '<div class="card" style="display:flex;align-items:center;gap:12px;"><div style="font-size:26px;">🔔</div><div style="flex:1;font-size:13px;font-weight:700;line-height:1.5;">지시·승인 알림을 폰으로 받아요<div class="note" style="margin:0;">앱을 열지 않아도 알림이 떠요</div></div><button class="chip" style="background:var(--acc);color:#fff;padding:11px 14px;" onclick="pushOn()">켜기</button></div>';
@@ -259,7 +299,7 @@ function sendReq(){
   var r={id:'q'+Date.now().toString(36),date:d,type:$('rq-t').value,note:($('rq-n').value||'').trim(),s:'p'};
   reqs.push(r);svR();render();
   fetch(cloud('req/'+r.id),{method:'PUT',body:JSON.stringify({name:prof.name,tok:prof.t,date:r.date,type:r.type,note:r.note,ts:Date.now()})})
-    .then(function(x){if(!x.ok)throw 0;toast('📨 사장님께 전달했어요');pushOwner();}).catch(function(){toast('전송 실패 — 연결을 확인하세요');});
+    .then(function(x){if(!x.ok)throw 0;toast('📨 사장님께 전달했어요');pushOwner({k:'req',n:prof.name,t:r.type,d:r.date,x:r.note});}).catch(function(){toast('전송 실패 — 연결을 확인하세요');});
 }
 function pullReq(){
   if(!auto())return;
@@ -348,7 +388,17 @@ function taskList(L,k,d){
   });
   return h;
 }
+/* 지시 화면을 열면 '읽음'을 사장님께 남겨요 (같은 지시 묶음에는 한 번만) */
+function seenMark(){
+  if(!auto()||!tasks||document.visibilityState==='hidden') return; var m={}; try{m=JSON.parse(localStorage.getItem('pfs_seen')||'{}')||{};}catch(e){}
+  var ch=false;
+  [dkey(),addDay(dkey(),1)].forEach(function(k){ var t=tasks[k]; if(!t||!t.ts||!myTasks(k).length||m[k]===t.ts) return;
+    m[k]=t.ts; ch=true;
+    fetch(cloud('seen/'+k+'/'+encodeURIComponent(sk(prof.name))),{method:'PUT',body:JSON.stringify({at:nowT(),ts:t.ts})}).catch(function(){}); });
+  if(ch){ Object.keys(m).forEach(function(k){ if(k<dkey()) delete m[k]; }); try{localStorage.setItem('pfs_seen',JSON.stringify(m));}catch(e){} }
+}
 function taskView(){
+  setTimeout(seenMark,0);
   var k=dkey(), nk=addDay(k,1), L=myTasks(k), N=myTasks(nk), d=dn[k]||{}, h='<div style="display:flex;align-items:center;margin-bottom:10px;"><span class="note" style="margin:0;">🌏 '+L10('lang_l')+'</span>'+langSel()+'</div>';
   if(!L.length&&!N.length)return h+'<div class="card" style="text-align:center;"><div style="font-size:34px;">🌿</div><div class="note" style="font-size:14px;">'+(auto()?L10('task_none'):'지시 받기는 사장님이 보내준 \'직원 연결\' 링크가 필요해요.')+'</div></div>';
   if(L.length){
@@ -498,7 +548,9 @@ function render(){
   el.innerHTML=h;
 }
 setInterval(function(){var c=$('clk');if(c)c.textContent=nowT();},15000);
+var pfHash=(location.hash.match(/^#pf=(\w+)/)||[])[1]; if(pfHash){ try{history.replaceState(null,'',location.pathname+location.search);}catch(e){} }
 ld();ldT();ldR();fromUrl();try{unl=!!(prof&&prof.pin&&localStorage.getItem('pfs_unl')===prof.pin);}catch(e){}iosCarry();setManifest();render();setTimeout(function(){a2hsShow();},500);pushAll();sendJoin();pullMe();pullTasks();pullReq();sendJoin();
+if(pfHash) pfGo(pfHash); setTimeout(function(){ pfSeen(); pushRefresh(); },1500);
 setInterval(function(){if(!document.hidden){pushAll();sendJoin();pullMe();pullTasks();pullReq();putLang();}},30000);
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
